@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+  <meta http-equiv="x-ua-compatible" content="ie=edge" />
+  <title>ChatLink</title>
+  <!-- MDB icon -->
+  <link rel="icon" href="../static/img/logo.png" type="image/x-icon" />
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
+  <!-- Google Fonts Roboto -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700;900&display=swap" />
+  <!-- MDB -->
+  <link rel="stylesheet" href="../static/css/mdb.min.css" />
+  <link href="../static/style2.css" rel="stylesheet">
+</head>
+
+<body>
+
+  <!-- <div class="context">
+    
+
+    
+
+
+  </div> -->
+
+  <div class="logreg">
+    <div class="buttonPOS">
+
+      <div class="btn-group" role="group">
+        <button type="button" class="btn actives" style="font-weight:bold;" id="logbtn">Login</button>
+        <button type="button" class="btn btn2" style="font-weight:bold;" id="regbtn">Register</button>
+      </div>
+
+    </div>
+
+    <div id="logdiv">
+      <div id="log1" style="display:block">
+        <div class="logoalign">
+          <img src="https://enforcementdirectorate.gov.in/themes/ed/images/koo-logo.png" height="110" width="115">
+        </div>
+        <div style="margin-top:95px;">
+          <div class="col-lg-10 mx-auto">
+            <input type="email" class="form-control" id="uname" aria-describedby="emailHelp" placeholder="Username">
+            <input type="password" class="form-control" id="pswd" placeholder="Password" style="margin-top:15px;">
+            <button type="button" class="btn btn-block actives" style="font-weight:bold; margin-top:20px;"
+              id="login">Submit</button>
+          </div>
+        </div>
+
+        <div align="left" style="margin-top:5px; margin-left:30px;">
+          <a href="#" id="openreset">Forgot Password</a>
+        </div>
+      </div>
+
+      <div id="log2" style="display: none">
+        <div align="center">
+
+          <div class="otp-container">
+            <label style="color: #1b1e44">Enter the OTP</label>
+            <br />
+            <input type="text" maxlength="1" class="otp-input" id="digit1" onkeyup="moveToNext(this, 'digit2')">
+            <input type="text" maxlength="1" class="otp-input" id="digit2" onkeyup="moveToNext(this, 'digit3')">
+            <input type="text" maxlength="1" class="otp-input" id="digit3" onkeyup="moveToNext(this, 'digit4')">
+            <input type="text" maxlength="1" class="otp-input" id="digit4" onkeyup="moveToNext(this, 'digit5')">
+            <input type="text" maxlength="1" class="otp-input" id="digit5" onkeyup="validate()">
+          </div>
+          <div class="timer-container">
+            <span style="font-size:17px;">OTP expired in</span><br /><span id="timer">06:00</span>
+          </div>
+        </div>
+      </div>
+
+      <div id="log3" style="display:none">
+        <div align="center" style="margin-top:120px;">
+          <div class="canvas-container">
+            <canvas id="roundedCanvas"></canvas>
+          </div>
+          <br />
+          <button type="button" class="btn btn2" style="font-weight:bold;" id="captureBtn">Submit</button>
+        </div>
+      </div>
+    </div>
+
+
+    <div id="regdiv" style="display: none">
+      <div id="reg1" style="display: block">
+        <div style="margin-top:120px;">
+          <div class="col-lg-10 mx-auto">
+            <input type="text" class="form-control" id="fname" placeholder="Full Name">
+            <input type="email" class="form-control" id="uname2" aria-describedby="emailHelp" placeholder="Username"
+              style="margin-top:15px;">
+            <input type="password" class="form-control" id="pswd2" placeholder="Type your password"
+              style="margin-top:15px;">
+            <input type="password" class="form-control" id="cpswd" placeholder="Confirm password"
+              style="margin-top:15px;">
+            <button type="button" class="btn btn-block actives" style="font-weight:bold; margin-top:20px;"
+              id="register">Register</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+
+  <div id="forgotpassword"
+    style="display: none; transform: translate(140%, 25%); z-index: 3000; width: 370px; height: 520px; position: fixed; background-color: white; padding: 30px; border-radius: 15px;">
+    <br />
+    <div class="container-lg">
+      <br />
+      <div class="input-group">
+        <div class="custom-file">
+          <input type="text" class="form-control" id="username2" placeholder="Enter the Email ID">
+        </div>
+        <div class="input-group-append">
+          <button class="btn btn-outline-secondary" type="button" id="sendotp2" style="height: 37px;">Send</button>
+        </div>
+      </div>
+      <br />
+      <div class="input-group">
+        <div class="custom-file">
+          <input type="text" class="form-control" id="otptext" placeholder="Enter the OTP">
+        </div>
+        <div class="input-group-append">
+          <button class="btn btn-outline-secondary" type="button" id="verifyotp" style="height: 37px;">Verify</button>
+        </div>
+      </div>
+      <br />
+      <input type="password" class="form-control" id="pswd001" placeholder="New Password">
+      <br />
+      <input type="password" class="form-control" id="pswd002" placeholder="Confirm Password">
+      <br />
+      <button class="btn btn-outline-secondary text-light btn-block"
+        style="background-color: #1b1e44; height: 37px; font-weight: bold;" type="button" id="submitpswd">Change
+        Password</button>
+
+      <button class="btn btn-outline-secondary text-light btn-block"
+        style="background-color: #1b1e44; height: 37px; font-weight: bold;" type="button" id="b2log">Back to
+        Login</button>
+    </div>
+  </div>
+
+
+
+  <div class="area" style="z-index:0">
+    <ul class="circles">
+      <li></li>
+      <li></li>
+      <li></li>
+      <li></li>
+      <li></li>
+      <li></li>
+      <li></li>
+      <li></li>
+      <li></li>
+      <li></li>
+    </ul>
+  </div>
+
+
+
+  <!-- MDB -->
+  <script type="text/javascript" src="static/js/mdb.min.js"></script>
+  <!-- Custom scripts -->
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+  <script>
+
+    $("#openreset").click(() => {
+      $("#logreg").slideUp("slow")
+      $("#log1").css("display", "none")
+      $("#forgotpassword").slideDown("slow")
+
+    })
+
+    $("#submitpswd").click(function () {
+      pswd1 = $("#pswd001").val()
+      pswd2 = $("#pswd002").val()
+      if (pswd1 == pswd2 && passwordPattern.test(pswd1)) {
+        $.ajax({
+          url: "/changepassword2",
+          method: "POST",
+          data: {
+            uname: $("#username2").val(),
+            pswd1: pswd1,
+          },
+          success: function (response) {
+            if (response.success) {
+              alert("Password Changed")
+              location.reload()
+            } else {
+              alert("Password changed failed!")
+            }
+          }
+        })
+      }
+    })
+
+    let verifiedch = false
+    $("#verifyotp").click(function () {
+      if (returnotp == $("#otptext").val()) {
+        alert("Verified!")
+        verifiedch = true
+      } else {
+        verifiedch = false
+      }
+    })
+
+    let returnotp=""
+    $("#sendotp2").click(function () {
+      unamex = $("#username2").val()
+      if (emailPattern.test(unamex)) {
+        $.ajax({
+          url: "/sendotp2",
+          method: "POST",
+          data: {
+            uname: unamex
+          },
+          success: function (response) {
+            console.log(response)
+            returnotp = response
+          }
+        })
+      } else {
+        alert("Invalid username")
+      }
+    })
+
+
+    var passwordPattern = /^(?=.*[A-Z])(?=.*[a-z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/;
+    var emailPattern = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+
+    $("#logbtn, #regbtn").click(function (e) {
+      if (e.target.id == "logbtn") {
+        $("#logbtn").addClass("actives")
+        $("#regbtn").removeClass("actives")
+        $("#regbtn").addClass("btn2")
+        $("#logbtn").removeClass("btn2")
+        $("#regdiv").slideUp("slow")
+        $("#logdiv").slideDown("slow")
+      } else {
+        $("#regbtn").addClass("actives")
+        $("#logbtn").removeClass("actives")
+        $("#logbtn").addClass("btn2")
+        $("#regbtn").removeClass("btn2")
+        $("#logdiv").slideUp("slow")
+        $("#regdiv").slideDown("slow")
+      }
+    })
+
+    let AUTH = 1
+    let homeurl = ""
+    $("#login").click(function () {
+      uname = $("#uname").val()
+      pswd = $("#pswd").val()
+      uname2 = uname
+
+      console.log(emailPattern.test(uname), passwordPattern.test(pswd))
+      console.log(emailPattern, passwordPattern)
+
+      if (emailPattern.test(uname) && passwordPattern.test(pswd)) {
+
+        $.ajax({
+
+          url: "/login",
+          method: "POST",
+          data: {
+            uname: uname,
+            pswd: pswd
+          },
+          success: function (response) {
+            var expires = new Date();
+            expires.setTime(expires.getTime() + (365 * 24 * 60 * 60 * 1000));
+            document.cookie = "uname=" + uname + ";expires=" + expires.toUTCString() + ";path=/";
+            console.log(response)
+            if (response.success) {
+              ch = false
+              AUTH = response.auth
+              homeurl = response.redirect
+
+              if (AUTH != "1") {
+                const timerDurationInSeconds = (6 * 60) - 1;
+                const timerDisplay = document.getElementById('timer');
+                startTimer(timerDurationInSeconds, timerDisplay);
+                $("#log3").slideUp("slow")
+                $("#log1").slideUp("slow")
+                $("#log2").slideDown("slow")
+              } else {
+                location.href = response.redirect
+              }
+
+            } else {
+              alert("Invalid username or password!")
+            }
+          }
+
+        })
+
+      } else {
+        alert("Invalid username or password!")
+      }
+    })
+
+    let ch = false
+    let fname, uname2, pswd, cpswd
+
+    $("#register").click(function () {
+
+
+      fname = $("#fname").val()
+      uname2 = $("#uname2").val()
+      pswd = $("#pswd2").val()
+      cpswd = $("#cpswd").val()
+
+      if (emailPattern.test(uname2) && passwordPattern.test(pswd) && pswd == cpswd) {
+
+        $("#regdiv").slideUp("slow")
+        $("#log1").slideUp("slow")
+        $("#logdiv").slideDown("slow")
+        $("#log2").slideDown("slow")
+        const timerDurationInSeconds = (6 * 60) - 1;
+        const timerDisplay = document.getElementById('timer');
+        startTimer(timerDurationInSeconds, timerDisplay);
+
+        $.ajax({
+
+          url: "/sendOTP",
+          method: "POST",
+          data: {
+            uname: uname2,
+          },
+          success: function (response) {
+
+            if (response.success) {
+              ch = true
+            }
+          }
+
+        })
+
+      } else {
+        alert("Please enter all the fields!")
+      }
+
+
+    })
+
+    function moveToNext(current, nextFieldID) {
+      const fieldLength = current.value.length;
+      const maxLength = parseInt(current.getAttribute('maxlength'));
+
+      if (fieldLength === maxLength) {
+        document.getElementById(nextFieldID).focus();
+      }
+    }
+
+    let countdown;
+    function startTimer(duration, display) {
+      let timer = duration;
+      countdown = setInterval(function () {
+        let minutes = Math.floor(timer / 60);
+        let seconds = timer % 60;
+
+        minutes = minutes < 10 ? '0' + minutes : minutes;
+        seconds = seconds < 10 ? '0' + seconds : seconds;
+
+        display.textContent = minutes + ':' + seconds;
+
+        if (--timer < 0) {
+          clearInterval(countdown);
+          display.textContent = "Time's up!";
+          setTimeout(function () {
+            if (ch) {
+              alert("Registration Failed")
+              location.reload()
+            } else {
+              $("#log2").slideUp("slow")
+              $("#log3").slideUp("slow")
+              $("#log1").slideDown("slow")
+            }
+          }, 1000)
+        }
+      }, 1000);
+    }
+
+
+    function validate() {
+      let d1, d2, d3, d4, d5;
+      d1 = $("#digit1").val()
+      d2 = $("#digit2").val()
+      d3 = $("#digit3").val()
+      d4 = $("#digit4").val()
+      d5 = $("#digit5").val()
+      let otp = d1 + "" + d2 + "" + d3 + "" + d4 + "" + d5
+      console.log(otp)
+      if (otp.length == 5) {
+        if (ch) {
+          $.ajax({
+            url: "/register",
+            method: "POST",
+            data: {
+              uname: uname2,
+              pswd: pswd,
+              fname: fname,
+              otp: otp
+            },
+            success: function (response) {
+              console.log(response)
+              if (response.success) {
+                clearInterval(countdown)
+                alert("Account created. Please go back to login!")
+                location.reload()
+              } else {
+                alert(response.msg)
+              }
+              if (response.code) {
+                clearInterval(countdown)
+                $("#log1").slideDown("slow")
+                $("#logdiv").slideUp("slow")
+                $("#log2").slideUp("slow")
+                $("#regdiv").slideDown("slow")
+                $("#reg1").slideDown("slow")
+              }
+            }
+
+          })
+        } 
+        
+        
+        else {
+
+          $.ajax({
+
+            url: "/validate2F",
+            method: "POST",
+            data: {
+              uname: uname2,
+              otp: otp
+            },
+            success: function (response) {
+              console.log(response)
+              if (response.success) {
+                if (AUTH == 2) {
+                  location.href = homeurl
+                } else {
+                  clearInterval(countdown)
+                  $("#log2").slideUp("slow")
+                  $("#log1").slideUp("slow")
+                  $("#log3").slideDown("slow")
+
+                  canvas = document.getElementById('roundedCanvas');
+                  context = canvas.getContext('2d');
+                  video = document.createElement('video');
+                  initializeCamera();
+                }
+              } else {
+                alert("Invalid OTP")
+              }
+            }
+
+          })
+        }
+      }
+
+    }
+
+    let canvas;
+    let context;
+    let video;
+    let stream;
+
+    // Function to draw the video frame on the canvas
+    function drawVideoFrame() {
+      context.drawImage(video, 0, 0, canvas.width, canvas.height);
+      requestAnimationFrame(drawVideoFrame);
+    }
+
+    // Function to handle image capture
+    function captureImage() {
+      context.drawImage(video, 0, 0, canvas.width, canvas.height);
+      const imageSrc = canvas.toDataURL('image/png');
+      return imageSrc; // You can do whatever you want with the captured image URL
+    }
+
+    // Function to initialize the camera stream
+    async function initializeCamera() {
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({ video: true });
+        video.srcObject = stream;
+        await video.play();
+        const settings = stream.getVideoTracks()[0].getSettings();
+        canvas.width = settings.width;
+        canvas.height = settings.height;
+        drawVideoFrame();
+      } catch (err) {
+        console.error('Error accessing camera:', err);
+      }
+    }
+
+    $("#captureBtn").click(function () {
+      img = captureImage()
+
+      stopCamera()
+      $.ajax({
+        url: "/validate3F",
+        method: "POST",
+        data: {
+          uname: uname2,
+          img: img
+        },
+        success: function (response) {
+          if (response.success == "1") {
+            location.href = homeurl
+          } else {
+            alert("Invalid User!")
+            $("#log3").slideUp("slow")
+            $("#log2").slideUp("fast")
+            $("#log1").slideDown("slow")
+          }
+        }
+      })
+    })
+
+    function stopCamera() {
+      if (stream && stream.getTracks) {
+        stream.getTracks().forEach(track => track.stop());
+      }
+    }
+
+
+
+
+  </script>
+
+</body>
+
+</html>

@@ -1,0 +1,9 @@
+{
+  // Point the workspace to the Python interpreter used to run the app
+  "python.defaultInterpreterPath": "C:\\Python313\\python.exe",
+
+  // Help Pylance locate installed packages (adjust if your site-packages path differs)
+  "python.analysis.extraPaths": [
+    "C:\\Users\\Thejas\\AppData\\Roaming\\Python\\Python313\\site-packages"
+  ]
+}

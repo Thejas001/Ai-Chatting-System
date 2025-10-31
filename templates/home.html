@@ -1,0 +1,1050 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+    <meta http-equiv="x-ua-compatible" content="ie=edge" />
+    <title>MoMo</title>
+    <!-- MDB icon -->
+    <link rel="icon" href="../static/img/logo.png" type="image/x-icon" />
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
+    <!-- Google Fonts Roboto -->
+    <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700;900&display=swap" />
+    <!-- MDB -->
+    <link rel="stylesheet" href="../static/css/mdb.min.css" />
+    <link href="../static/style2.css" rel="stylesheet">
+</head>
+
+<body style="background-color: rgb(17, 17, 29)">
+
+    <div class="widget" id="widget">
+        <div class="settings">
+            <div align="center">
+                <br />
+                <i class="fa-solid fa-circle-half-stroke ico" id="darkmode"></i>
+                <br />
+                <i class="fa-solid fa-gear ico" id="settings"></i>
+                <br />
+                <a href="{{url_for('index')}}"><i class="fa-solid fa-right-from-bracket ico"></i></a>
+            </div>
+        </div>
+        <div class="sidebar scroll2" style="z-index: 2000; background-color: #1b1e44; display: none" id="open-settings">
+            <div class="" align="right">
+                <i class="fa-regular fa-circle-xmark" id="close-settings"></i>
+                <div align="center">
+                    <div class="image-cont" role="button" role="button" id="proimg">
+                        <img src="../static/img/ico.png" class="img-fit" id="prev-img">
+                    </div>
+                    <input type="file" style="display: none" id="upload-img" />
+                    <div class="col-lg-8" style="margin-top: 15px;">
+                        <label class="text-light">Authentication Type</label>
+                        <select class="form-control form-control-md" id="auth">
+                            <option value="1">Basic</option>
+                            <option value="2">2FA</option>
+                            <option value="3">3FA</option>
+                        </select>
+                        <br />
+                        <label class="text-light">Change Password</label>
+                        <input type="password" class="form-control form-md" placeholder="Current Password" id="cpswd">
+                        <input type="password" class="form-control form-md" placeholder="New Password" id="npswd"
+                            style="margin-top:8px;">
+                        <input type="password" class="form-control form-md" placeholder="Confirm Password" id="npswd2"
+                            style="margin-top:8px;">
+                        <button class="btn btn-primary btn-block" id="changepswd"
+                            style="margin-top: 10px;">Change</button>
+                        <br />
+                        <label class="text-light">Change Face</label>
+                        <div class="row">
+                            <div class="col-lg-8">
+                                <div class="canvas-container"
+                                    style="background-color: white; height: 160px; width: 160px; margin-top: 10px;">
+                                    <canvas id="roundedCanvas"></canvas>
+                                </div>
+                            </div>
+                            <div class="col-lg-4">
+                                <br />
+                                <i class="fa-regular fa-circle-play scale2"
+                                    style="font-size: 30px; color: white; margin-top: 15px;" role="button"
+                                    onclick="initializeCamera()"></i>
+                                <br /><br />
+                                <i class="fa-regular fa-circle-pause scale2" style="font-size: 30px; color: white"
+                                    onclick="stopCamera()"></i>
+                            </div>
+                        </div>
+                        <br />
+                        <button class="btn btn-primary btn-block" id="changeface" style="margin-top: 10px;">Change
+                            Face</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="sidebar">
+            <div class="search-head">
+                <div class="container-fluid">
+                    <div class="input-group mb-3" style="margin-top:15px;">
+                        <div class="input-group-prepend">
+                            <span class="input-group-text"
+                                style="background-color: white; border-bottom-left-radius:20px;border-top-left-radius:20px;"><i
+                                    class="fa-solid fa-magnifying-glass"></i></span>
+                        </div>
+                        <input type="text" class="form-control" placeholder="Search by email" id="searchbox">
+                        <br />
+                    </div>
+                </div>
+            </div>
+            <div class="container-fluid">
+                <br /><br /><br /><br />
+                <div class="frienddiv" id="friendlist">
+
+
+                </div>
+            </div>
+        </div>
+        <div class="chatbar" style="display: none" id="chatbar">
+            <div class="mindiv" id="mindiv">
+                <br />
+                <div class="min-span" style='margin-top: -10px;' id="clearchat"><i class="fa-solid fa-trash-alt"
+                        style="font-size: 20px;margin-left: 10px;"></i> Clear Chat</div>
+                <div class="min-span" id="close-chat"><i class="fa-regular fa-circle-xmark"
+                        style="font-size: 20px;margin-left: 10px;"></i> Close</div>
+            </div>
+            <div class="chat-header">
+                <div class="row">
+                    <div class="col-lg-1">
+                        <img src="https://th.bing.com/th/id/OIP.Wx3q-wLOKPSKOr72-dR9SgHaE7?pid=ImgDet&rs=1"
+                            alt="Profile" class="img-rounded profile-image p2" id="propic">
+                    </div>
+                    <div class="col-lg-10" style=" margin-top:12px;">
+                        <span id="user"
+                            style="color: white; font-weight:bold; font-size: 14px; text-transform: uppercase;">Muhammed
+                            Ajmal</span>
+                    </div>
+                    <div class="col-lg-1">
+                        <i class="fa-solid fa-ellipsis text-light" id="min"
+                            style="font-size: 24px; margin-top: 15px; cursor: pointer"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="chat-body" id="chatbody"></div>
+
+            <div class="image-preview" style="display: none;" id="image-preview">
+                <div align="right">
+                    <i class="fa-regular fa-circle-xmark" id="close-preview"></i>
+                    <br />
+                </div>
+                <div align="center">
+                    <img id="show-img">
+                </div>
+            </div>
+
+            <div class="bottom-chat">
+                <div class="container-lg">
+                    <div class="row">
+                        <div class="col-lg-1">
+                            <i class="fa-solid fa-paperclip"
+                                style="font-size: 25px; cursor: pointer; margin-left: 15px;" id="attachbtn"></i>
+                            <input type="file" style="display: none" id="uploadfile">
+                        </div>
+                        <div class="col-lg-8">
+                            <div class="mb-3">
+                                <textarea class="form-control" id="message" placeholder="Type your message here"
+                                    style="margin-top: -8px; height: 40px; resize: none;;"></textarea>
+                            </div>
+                        </div>
+                        <div class="col-lg-2">
+                            <i class="fa-solid fa-video"
+                                style="font-size: 25px; cursor: pointer; margin-left: 15px; color: #4CAF50;" 
+                                id="videocallbtn" title="Start Video Call"></i>
+                            <i class="fa-solid fa-phone"
+                                style="font-size: 25px; cursor: pointer; margin-left: 10px; color: #2196F3;" 
+                                id="audiocallbtn" title="Start Audio Call"></i>
+                        </div>
+                        <div class="col-lg-1">
+                            <i class="fa-solid fa-paper-plane"
+                                style="font-size: 25px; cursor: pointer; margin-left: 0px;" id="sendmsg"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Video Call Modal -->
+    <div class="video-call-modal glass-bg" id="videoCallModal" style="display: none;">
+        <div class="video-call-container pro-bg">
+            <div class="video-call-header glass-blur">
+                <div class="call-info">
+                    <h5 id="callStatus" class="font-weight-bold text-success">Connecting...</h5>
+                    <p id="callDuration" class="timerPro">00:00</p>
+                </div>
+                <div class="call-controls pro-controls">
+                    <button class="btn-pro btn-danger-pro" id="endCallBtn">
+                        <i class="fa-solid fa-phone-slash"></i>
+                    </button>
+                    <button class="btn-pro btn-mute-pro" id="muteBtn">
+                        <i class="fa-solid fa-microphone"></i>
+                    </button>
+                    <button class="btn-pro btn-video-pro" id="videoToggleBtn">
+                        <i class="fa-solid fa-video"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="video-container pro-video">
+                <video id="remoteVideo" autoplay playsinline></video>
+                <video id="localVideo" autoplay playsinline muted></video>
+                <!-- Audio elements for audio-only calls -->
+                <audio id="remoteAudio" autoplay playsinline></audio>
+                <audio id="localAudio" autoplay playsinline muted></audio>
+            </div>
+        </div>
+    </div>
+
+    <!-- Incoming Call Modal -->
+    <div class="incoming-call-modal glass-bg" id="incomingCallModal" style="display: none;">
+        <div class="incoming-call-container incoming-call-glass">
+            <div class="callpulse"></div>
+            <div class="caller-info">
+                <img id="callerAvatar" src="" alt="Caller" class="caller-avatar pro-avatar">
+                <h4 id="callerName" class="pro-caller">Incoming Call</h4>
+                <p id="callType" class="pro-type">Video Call</p>
+            </div>
+            <div class="incoming-call-controls pro-incoming-controls">
+                <button class="btn-pro btn-accept-pro" id="acceptCallBtn">
+                    <i class="fa-solid fa-phone"></i>
+                </button>
+                <button class="btn-pro btn-decline-pro" id="declineCallBtn">
+                    <i class="fa-solid fa-phone-slash"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MDB -->
+    <script type="text/javascript" src="../static/js/mdb.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-cookie/1.4.1/jquery.cookie.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.0.1/socket.io.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/3.1.9-1/crypto-js.js"></script>
+
+    <script>
+        console.log(CryptoJS.SHA256("Muhammed Ajmal").toString())
+        let user
+        let frndlist = []
+        let emailPattern = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+        let passwordPattern = /^(?=.*[A-Z])(?=.*[a-z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/;
+
+        var socket = io.connect('http://' + document.domain + ':' + location.port);
+        var currentSender = user;
+        var currentRecipient = null;
+
+        socket.on('connect', function () {
+            console.log('Connected to WebSocket');
+            // console.clear()
+        });
+
+
+        socket.on('message', function (message) {
+            console.log(message)
+            console.log(message[2])
+            let senderIsUser = (message[2] == currentRecipient);
+
+            const originalDate = new Date()
+            const dt = `${String(originalDate.getDate())}/${String(originalDate.getMonth() + 1)}/${String(originalDate.getFullYear())}, ${String(originalDate.getHours() % 12 || 12)}:${String(originalDate.getMinutes())} ${originalDate.getHours() >= 12 ? 'PM' : 'AM'}`;
+
+            if (message[2] == currentRecipient) {
+
+
+                if (message[1]) {
+                    div = "<br/><div class='send-msg recieve'><img src='" + message[0] + "' class='imglim'><br/><span class='msg-time'>" + dt + "</span></div>"
+                    $("#chatbody").append(div)
+                } else {
+                    div = "<br/><div class='send-msg recieve'><span class='msg-content'>" + message[0] + "</span><br/><span class='msg-time'>" + dt + "</span></div>"
+                    $("#chatbody").append(div)
+                }
+            } else {
+                let div2 = ""
+                if (message[1]) {
+                    div2 = "<br/><div class='send-msg recieve'><img src='" + message[0] + "' class='imglim'><br/><span class='msg-time'>" + dt + "</span></div>"
+                } else {
+                    div2 = "<br/><div class='send-msg recieve'><span class='msg-content'>" + message[0] + "</span><br/><span class='msg-time'>" + dt + "</span></div>"
+                }
+                $("#" + CryptoJS.SHA256(message[2]).toString()).append(div2)
+            }
+        });
+
+
+        $(document).ready(() => {
+            user = $.cookie("uname")
+            $.ajax({
+                url: "/getdata",
+                method: "POST",
+                data: {
+                    uname: user
+                },
+                success: function (response) {
+                    $("#auth").val(response.auth)
+                    $("#prev-img").attr("src", response.image)
+                }
+            })
+            getfriends()
+            socket.emit('login', { username: user });
+        })
+
+        $("#auth").change(function () {
+            $.ajax({
+                url: "/changeauth",
+                method: "POST",
+                data: {
+                    uname: user,
+                    auth: $("#auth").val()
+                }
+            })
+        })
+
+
+        $("#searchbox").keyup(function () {
+            squery = $("#searchbox").val().toLowerCase()
+            if (emailPattern.test(squery) && squery != user.toLowerCase()) {
+                $.ajax({
+                    url: "/search",
+                    method: "POST",
+                    data: {
+                        squery: squery,
+                        uname: user
+                    },
+                    success: function (response) {
+                        //console.log(response)
+                        if (response.success) {
+
+                            $("#friendlist").html("")
+                            data = JSON.stringify(response.name + "☼" + response.email + "☼" + response.image)
+                            res = "<div class='profile selectfrnd' style='display:flex;align-items:center;gap:16px;padding:13px 20px 11px 13px;border-radius:13px;box-shadow:0 2px 16px #7daaff12;background:#fff;margin-bottom:17px;transition:box-shadow 0.2s;' onclick='changechat(" + data + ")'>";
+                            res += "<img src='" + (response.image || "../static/img/default_profile.png") + "' onerror=\"this.onerror=null;this.src='../static/img/default_profile.png'\" class='profile-image' alt='Profile' style='width:48px;height:48px;object-fit:cover;'>";
+                            res += "<div style='display:flex;flex-direction:column;justify-content:center;padding-left:15px;text-align:left;flex:1;min-width:0;'>";
+                            res += "<span class='profile-head' style='font-weight:bold;font-size:1.17rem;color:#1a244c;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;'>" + response.name + "</span>";
+                            res += "<span class='email' style='font-size:1rem;color:#465179;opacity:0.97;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;'>" + response.email + "</span>";
+                            res += "</div></div>";
+                            $("#friendlist").append(res)
+                            res = ""
+                        }
+                    }
+                })
+            }
+
+            if (squery == "") {
+                getfriends()
+            }
+        })
+
+        let cid = ""
+        function changechat(data) {
+            data = data.split('☼')
+            $("#propic").attr("src", data[2])
+            $("#user").html(data[0])
+            $("#chatbar").slideDown("slow")
+            currentRecipient = data[1]
+
+            cid = CryptoJS.SHA256(data[1]).toString();
+            $.ajax({
+                method: "POST",
+                url: "/getmessage",
+                data: {
+                    recipient: currentRecipient,
+                    user: user
+                },
+                success: function (response) {
+                    $("#chatbody").html("")
+                    for (let message of response.messages) {
+                        const originalDate = new Date(message[2])
+                        const dt = `${String(originalDate.getDate())}/${String(originalDate.getMonth() + 1)}/${String(originalDate.getFullYear())}, ${String(originalDate.getHours() % 12 || 12)}:${String(originalDate.getMinutes())} ${originalDate.getHours() >= 12 ? 'PM' : 'AM'}`;
+                        let msg = message[4] ? "<img src='" + message[1] + "' class='imglim'>" : "<span class='msg-content'>" + message[1] + "</span>";
+                        if (message[0] == user) {
+                            console.log(message[3])
+                            if (message[3] == currentRecipient) {
+                                div = "<br/><div class='send-msg send'>" + msg + "<br/><span class='msg-time'>" + dt + "</span></div>"
+                                $("#chatbody").append(div)
+                            }
+                        } else {
+                            div = "<br/><div class='send-msg recieve'>" + msg + "</span><br/><span class='msg-time'>" + dt + "</span></div>"
+                            $("#chatbody").append(div)
+                        }
+                    }
+                    // console.log(response.messages)
+                }
+            })
+
+
+        }
+
+
+
+        function getfriends() {
+            $("#friendlist").html("")
+            $.ajax({
+                url: "/getfrnds",
+                method: "POST",
+                data: {
+                    uname: user
+                },
+                success: function (response) {
+                    ////console.log(response.data)
+                    for (var val of response.data) {
+                        let data = JSON.stringify(val[0] + "☼" + val[1] + "☼" + val[2]);
+                        let res = "<div class='profile selectfrnd' onclick='changechat(" + data + ")'><div class='row'><div class='col-lg-2'>";
+                        res += "<img src='" + val[2] + "' alt='Profile' class='img-rounded profile-image'></div>";
+                        res += "<div class='col-lg-10'><span class='profile-head'>" + val[0] + "</span><br/>";
+                        res += "<span class='email'>" + val[1] + "</span></div></div></div>";
+                        $("#friendlist").append(res);
+                        res = ""
+                        $("body").append("<div id='" + CryptoJS.SHA256(val[1]).toString() + "' style='display:none'></div>");
+                    }
+
+                }
+            })
+        }
+
+        $("#proimg").click(function () { $('#upload-img').click() })
+
+        $("#upload-img").change((e) => {
+            file = e.target.files[0]
+            if (file.size >= 10485760) {
+                alert("Please upload a file less than 10 MB!")
+            } else {
+                const reader = new FileReader();
+                reader.onload = function (event) {
+                    const dataURL = event.target.result;
+                    $("#prev-img").attr("src", dataURL);
+                    setTimeout(() => {
+                        $.ajax({
+                            url: "/changedp",
+                            method: "POST",
+                            data: {
+                                uname: user,
+                                image: dataURL
+                            },
+                            success: function (response) {
+                                if (response.success) {
+                                    alert("Profile picture changed!")
+                                } else {
+                                    alert("An error occured!")
+                                }
+                            }
+                        })
+
+                    }, 50);
+                };
+                reader.readAsDataURL(file);
+            }
+        })
+
+
+        $("#changepswd").click(function () {
+            cpswd = $("#cpswd").val()
+            npswd = $("#npswd").val()
+            npswd2 = $("#npswd2").val()
+            if (npswd == npswd2 && passwordPattern.test(npswd)) {
+                $.ajax({
+                    url: "/changepassword",
+                    method: "POST",
+                    data: {
+                        user: user,
+                        cpswd: cpswd,
+                        npswd: npswd
+                    },
+                    success: function (response) {
+                        if (response.success) {
+                            alert("Password changed!")
+                            $("#cpswd, #npswd, #npswd2").val("")
+                        } else {
+                            alert("Invalid current password!")
+                        }
+                    }
+                })
+            } else {
+                alert("Password does not meet the requirements: \n Must contains atleast 8 letters.")
+            }
+        })
+
+
+        let light = true
+        $("#darkmode").click(function () {
+            if (light) {
+                $("body").addClass("inv")
+                light = false
+            } else {
+                $("body").removeClass("inv")
+                light = true
+            }
+        })
+
+        function getTime() {
+            const currentTime = new Date();
+            const hours = currentTime.getHours();
+            const period = hours >= 12 ? "PM" : "AM"
+            const minutes = currentTime.getMinutes();
+            let time = add0(hours % 12) + ":" + add0(minutes) + " " + period;
+            return time
+        }
+
+        function add0(x) {
+            if (x < 10) return "0" + x
+            return x
+        }
+
+
+        document.getElementById('widget').addEventListener('contextmenu', function (event) {
+            event.preventDefault(); // Prevent default context menu behavior
+        });
+
+
+        $("#min").click(function () {
+            $("#mindiv").toggle()
+        })
+
+        $("#block-user, #unblock-user, #close-chat").click(function () {
+            $("#mindiv").toggle()
+        })
+
+        let isFile = false;
+        $("#sendmsg").click(function () {
+            if (!isFile) {
+                msg = $("#message").val()
+                div = "<br/><div class='send-msg send'><span class='msg-content'>" + msg + "</span><br/><span class='msg-time'>" + getTime() + "</span></div>"
+                $("#chatbody").append(div)
+                $("#message").val("")
+                socket.emit('message', { message: msg, recipient: currentRecipient, sender: user, isFile: isFile });
+            } else {
+                div = "<br/><div class='send-msg send'><img src='" + chatfile + "' class='imglim'><br/><span class='msg-time'>" + getTime() + "</span></div>"
+                $("#chatbody").append(div)
+                $("#image-preview").slideUp(100)
+                socket.emit('message', { message: chatfile, recipient: currentRecipient, sender: user, isFile: isFile });
+                isFile = false;
+
+            }
+            // $("#"+cid).html($("#chatbody").html());
+
+        })
+
+
+        $("#attachbtn").click(function () { $("#uploadfile").click() })
+
+        let chatfile;
+
+        $("#uploadfile").change(function (e) {
+            file = e.target.files[0];
+
+            const imageExtensions = [
+                'jpg',
+                'jpeg',
+                'png',
+                'gif',
+                'bmp',
+                'webp',
+                'svg',
+                'tiff',
+                'ico',
+                'svgz',
+                'jfif',
+                'pjpeg',
+                'pjp',
+                'avif',
+                'apng'
+            ];
+            ////console.log(file.name.split(".").pop().toLowerCase())
+            if (imageExtensions.includes(file.name.split(".").pop().toLowerCase())) {
+                isFile = true;
+                $("#image-preview").slideDown(300)
+
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    const dataURL = e.target.result;
+                    chatfile = dataURL;
+                    $("#show-img").attr("src", dataURL)
+                };
+                reader.readAsDataURL(file);
+
+            }
+        })
+
+        $("#close-preview").click(function () { $("#image-preview").slideUp(300) })
+        $("#close-settings").click(() => { $("#open-settings").toggle("slow") })
+
+        $("#settings").click(() => {
+            $("#open-settings").toggle("slow")
+        })
+
+
+        let canvas;
+        let context;
+        let video;
+        let stream;
+        canvas = document.getElementById('roundedCanvas');
+        context = canvas.getContext('2d');
+        video = document.createElement('video');
+
+        // Function to draw the video frame on the canvas
+        function drawVideoFrame() {
+            context.drawImage(video, 0, 0, canvas.width, canvas.height);
+            requestAnimationFrame(drawVideoFrame);
+        }
+
+        // Function to handle image capture
+        function captureImage() {
+            context.drawImage(video, 0, 0, canvas.width, canvas.height);
+            const imageSrc = canvas.toDataURL('image/png');
+            return imageSrc; // You can do whatever you want with the captured image URL
+        }
+
+        // Function to initialize the camera stream
+        async function initializeCamera() {
+            try {
+                stream = await navigator.mediaDevices.getUserMedia({ video: true });
+                video.srcObject = stream;
+                await video.play();
+                const settings = stream.getVideoTracks()[0].getSettings();
+                canvas.width = settings.width;
+                canvas.height = settings.height;
+                drawVideoFrame();
+            } catch (err) {
+                //console.log('Error accessing camera:', err);
+            }
+        }
+
+        function stopCamera() {
+            if (stream && stream.getTracks) {
+                stream.getTracks().forEach(track => track.stop());
+            }
+
+            $("#roundedCanvas").css("background-color", "white")
+        }
+
+
+        $("#changeface").click(function () {
+            img = captureImage()
+            $.ajax({
+                url: "/changeface",
+                method: "POST",
+                data: {
+                    uname: user,
+                    img: img
+                },
+                success: function (response) {
+                    if (response.success) {
+                        alert("Face changed!")
+                    } else {
+                        alert("Face changed failed!")
+                    }
+                }
+            })
+        })
+
+
+        $('#clearchat').click(function () {
+            $.post('/clearchat', { user: user, recipient: currentRecipient }, function () {
+                $('#chatbody').html("No new messages!")
+            })
+        })
+
+        // Video Call Variables
+        let localStream = null;
+        let remoteStream = null;
+        let peerConnection = null;
+        let currentCallId = null;
+        let currentCallType = 'video';
+        let callStartTime = null;
+        let callDurationInterval = null;
+        let isMuted = false;
+        let isVideoEnabled = true;
+        let incomingCallerName = null; // track caller for correct signaling on callee side
+
+        // WebRTC Configuration
+        const rtcConfiguration = {
+            iceServers: [
+                { urls: 'stun:stun.l.google.com:19302' },
+                { urls: 'stun:stun1.l.google.com:19302' }
+            ]
+        };
+
+        // Video Call Event Handlers
+        $("#videocallbtn").click(function() {
+            if (currentRecipient) {
+                startVideoCall();
+            } else {
+                alert("Please select a contact first!");
+            }
+        });
+
+        $("#audiocallbtn").click(function() {
+            if (currentRecipient) {
+                startAudioCall();
+            } else {
+                alert("Please select a contact first!");
+            }
+        });
+
+        // Socket event handlers for video calls
+        socket.on('video_call_incoming', function(data) {
+            currentCallId = data.call_id;
+            currentCallType = data.call_type || 'video';
+            incomingCallerName = data.caller;
+            showIncomingCallModal(data);
+        });
+
+        socket.on('video_call_accepted', function(data) {
+            hideIncomingCallModal();
+            showVideoCallModal();
+            currentCallType = data.call_type || currentCallType;
+            // Log call start (caller side)
+            socket.emit('video_call_log', {
+                caller: user,
+                recipient: currentRecipient,
+                event_type: 'start',
+                duration: 0
+            });
+            initializeWebRTC(true, currentCallType); // true = caller
+        });
+
+        socket.on('video_call_declined', function(data) {
+            hideIncomingCallModal();
+            alert('Call declined');
+        });
+
+        socket.on('video_call_ended', function(data) {
+            endVideoCall();
+        });
+
+        socket.on('webrtc_offer', function(data) {
+            handleWebRTCOffer(data.offer, data.call_id);
+        });
+
+        socket.on('webrtc_answer', function(data) {
+            handleWebRTCAnswer(data.answer, data.call_id);
+        });
+
+        socket.on('webrtc_ice_candidate', function(data) {
+            handleWebRTCIceCandidate(data.candidate, data.call_id);
+        });
+
+        // Security event handlers
+        socket.on('video_call_security_failed', function(data) {
+            alert('Security check failed: ' + data.reason);
+            hideVideoCallModal();
+        });
+
+        socket.on('video_call_security_passed', function(data) {
+            console.log('Security check passed for video call');
+        });
+
+        // Video Call Functions
+        function startVideoCall() {
+            // Perform security check before starting call
+            socket.emit('video_call_security_check', {
+                caller: user,
+                recipient: currentRecipient
+            });
+            
+            currentCallId = generateCallId();
+            currentCallType = 'video';
+            socket.emit('video_call_request', {
+                caller: user,
+                recipient: currentRecipient,
+                call_id: currentCallId,
+                call_type: 'video'
+            });
+            showVideoCallModal();
+        }
+
+        function startAudioCall() {
+            currentCallId = generateCallId();
+            currentCallType = 'audio';
+            socket.emit('video_call_request', {
+                caller: user,
+                recipient: currentRecipient,
+                call_id: currentCallId,
+                call_type: 'audio'
+            });
+            showVideoCallModal();
+        }
+
+        function showIncomingCallModal(data) {
+            $('#callerName').text(data.caller);
+            $('#callerAvatar').attr('src', 'https://via.placeholder.com/100');
+            $('#callType').text(data.call_type === 'video' ? 'Video Call' : 'Audio Call');
+            $('#incomingCallModal').show();
+        }
+
+        function hideIncomingCallModal() {
+            $('#incomingCallModal').hide();
+        }
+
+        function showVideoCallModal() {
+            $('#videoCallModal').show();
+            if (currentCallType === 'audio') {
+                // Audio call - hide video elements, show audio elements
+                $('#localVideo, #remoteVideo').hide();
+                $('#remoteAudio, #localAudio').show();
+                $('#videoToggleBtn').hide();
+            } else {
+                // Video call - show video elements, hide audio elements
+                $('#localVideo, #remoteVideo').show();
+                $('#remoteAudio, #localAudio').hide();
+                $('#videoToggleBtn').show();
+            }
+            callStartTime = new Date();
+            startCallDurationTimer();
+        }
+
+        function hideVideoCallModal() {
+            $('#videoCallModal').hide();
+        }
+
+        function startCallDurationTimer() {
+            callDurationInterval = setInterval(function() {
+                if (callStartTime) {
+                    const now = new Date();
+                    const duration = Math.floor((now - callStartTime) / 1000);
+                    const minutes = Math.floor(duration / 60);
+                    const seconds = duration % 60;
+                    $('#callDuration').text(
+                        String(minutes).padStart(2, '0') + ':' + 
+                        String(seconds).padStart(2, '0')
+                    );
+                }
+            }, 1000);
+        }
+
+        function stopCallDurationTimer() {
+            if (callDurationInterval) {
+                clearInterval(callDurationInterval);
+                callDurationInterval = null;
+            }
+        }
+
+        // WebRTC Functions
+        async function initializeWebRTC(isCaller, callType) {
+            try {
+                // Get user media
+                const constraints = callType === 'audio' 
+                    ? { video: false, audio: true }
+                    : { video: true, audio: true };
+                
+                localStream = await navigator.mediaDevices.getUserMedia(constraints);
+                if (constraints.video) {
+                    // Video call - use video elements
+                    $('#localVideo')[0].srcObject = localStream;
+                } else {
+                    // Audio call - use audio elements
+                    $('#localAudio')[0].srcObject = localStream;
+                }
+
+                // Create peer connection
+                peerConnection = new RTCPeerConnection(rtcConfiguration);
+
+                // Add local stream to peer connection
+                localStream.getTracks().forEach(track => {
+                    peerConnection.addTrack(track, localStream);
+                });
+
+                // Handle remote stream
+                peerConnection.ontrack = function(event) {
+                    remoteStream = event.streams[0];
+                    if (constraints.video) {
+                        // Video call - use video elements
+                        $('#remoteVideo')[0].srcObject = remoteStream;
+                        $('#localVideo')[0].srcObject = localStream;
+                    } else {
+                        // Audio call - use audio elements
+                        $('#remoteAudio')[0].srcObject = remoteStream;
+                        $('#localAudio')[0].srcObject = localStream;
+                    }
+                };
+
+                // Handle ICE candidates
+                peerConnection.onicecandidate = function(event) {
+                    if (event.candidate) {
+                        socket.emit('webrtc_ice_candidate', {
+                            recipient: currentRecipient,
+                            candidate: event.candidate,
+                            call_id: currentCallId
+                        });
+                    }
+                };
+
+                if (isCaller) {
+                    // Create offer
+                    const offer = await peerConnection.createOffer();
+                    await peerConnection.setLocalDescription(offer);
+                    
+                    socket.emit('webrtc_offer', {
+                        caller: user,
+                        recipient: currentRecipient,
+                        offer: offer,
+                        call_id: currentCallId
+                    });
+                }
+
+            } catch (error) {
+                console.error('Error initializing WebRTC:', error);
+                alert('Error accessing camera/microphone');
+            }
+        }
+
+        async function handleWebRTCOffer(offer, callId) {
+            try {
+                // Ensure callee has a peer connection ready (in case offer arrives fast)
+                if (!peerConnection) {
+                    await initializeWebRTC(false, currentCallType);
+                }
+                await peerConnection.setRemoteDescription(offer);
+                const answer = await peerConnection.createAnswer();
+                await peerConnection.setLocalDescription(answer);
+                
+                // Important: send answer back to the ORIGINAL caller
+                socket.emit('webrtc_answer', {
+                    caller: incomingCallerName, // route to original caller
+                    recipient: user,
+                    answer: answer,
+                    call_id: callId
+                });
+            } catch (error) {
+                console.error('Error handling WebRTC offer:', error);
+            }
+        }
+
+        async function handleWebRTCAnswer(answer, callId) {
+            try {
+                await peerConnection.setRemoteDescription(answer);
+            } catch (error) {
+                console.error('Error handling WebRTC answer:', error);
+            }
+        }
+
+        async function handleWebRTCIceCandidate(candidate, callId) {
+            try {
+                await peerConnection.addIceCandidate(candidate);
+            } catch (error) {
+                console.error('Error handling ICE candidate:', error);
+            }
+        }
+
+        // Call Control Functions
+        $('#acceptCallBtn').click(async function() {
+            socket.emit('video_call_answer', {
+                answer: 'accept',
+                call_id: currentCallId,
+                caller: $('#callerName').text(),
+                recipient: user,
+                call_type: currentCallType
+            });
+            // Show call UI for callee immediately
+            hideIncomingCallModal();
+            showVideoCallModal();
+            // Log call start (callee side)
+            socket.emit('video_call_log', {
+                caller: $('#callerName').text(),
+                recipient: user,
+                event_type: 'start',
+                duration: 0
+            });
+            // Initialize local media and peer connection as recipient
+            await initializeWebRTC(false, currentCallType);
+        });
+
+        $('#declineCallBtn').click(function() {
+            socket.emit('video_call_answer', {
+                answer: 'decline',
+                call_id: currentCallId,
+                caller: $('#callerName').text(),
+                recipient: user,
+                call_type: currentCallType
+            });
+            // Log decline event
+            socket.emit('video_call_log', {
+                caller: $('#callerName').text(),
+                recipient: user,
+                event_type: 'decline',
+                duration: 0
+            });
+            hideIncomingCallModal();
+        });
+
+        $('#endCallBtn').click(function() {
+            endVideoCall();
+        });
+
+        $('#muteBtn').click(function() {
+            if (localStream) {
+                const audioTrack = localStream.getAudioTracks()[0];
+                if (audioTrack) {
+                    audioTrack.enabled = !audioTrack.enabled;
+                    isMuted = !isMuted;
+                    $(this).find('i').toggleClass('fa-microphone fa-microphone-slash');
+                }
+            }
+        });
+
+        $('#videoToggleBtn').click(function() {
+            if (localStream) {
+                const videoTrack = localStream.getVideoTracks()[0];
+                if (videoTrack) {
+                    videoTrack.enabled = !videoTrack.enabled;
+                    isVideoEnabled = !isVideoEnabled;
+                    $(this).find('i').toggleClass('fa-video fa-video-slash');
+                }
+            }
+        });
+
+        function endVideoCall() {
+            // Log call end event
+            const duration = callStartTime ? Math.floor((new Date() - callStartTime) / 1000) : 0;
+            socket.emit('video_call_log', {
+                caller: user,
+                recipient: currentRecipient,
+                event_type: 'end',
+                duration: duration
+            });
+            
+            socket.emit('video_call_end', {
+                call_id: currentCallId,
+                caller: user,
+                recipient: currentRecipient
+            });
+            
+            // Clean up
+            if (localStream) {
+                localStream.getTracks().forEach(track => track.stop());
+                localStream = null;
+            }
+            
+            if (peerConnection) {
+                peerConnection.close();
+                peerConnection = null;
+            }
+            
+            // Clear all media elements
+            $('#localVideo')[0].srcObject = null;
+            $('#remoteVideo')[0].srcObject = null;
+            $('#localAudio')[0].srcObject = null;
+            $('#remoteAudio')[0].srcObject = null;
+            
+            stopCallDurationTimer();
+            hideVideoCallModal();
+            currentCallId = null;
+            callStartTime = null;
+        }
+
+        function generateCallId() {
+            return 'call_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+        }
+
+        // Initialize WebRTC when call is accepted is handled inline above
+
+    </script>
+
+</body>
+
+</html>

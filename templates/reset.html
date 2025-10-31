@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+  <meta http-equiv="x-ua-compatible" content="ie=edge" />
+  <title>SecureMed</title>
+  <!-- MDB icon -->
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
+  <!-- Google Fonts Roboto -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700;900&display=swap" />
+  <!-- MDB -->
+  <link rel="stylesheet" href="static/css/mdb.min.css" />
+  <link href="static/style2.css" rel="stylesheet">
+</head>
+
+<body>
+
+    <nav class="navbar navbar-dark bg-dark" style="height: 55px">
+        <div class="container">
+          <div style="float: left; margin-top:-30px">
+            <a style="font-weight: bold;" class='text-light' id="head">SecureMed</a>
+          </div>
+        </div>
+      </nav>
+
+      <div id="logreg" align="center" style="width:420px;">
+        <div class="input-group mb-3">
+            <input type="text" id="uname" class="form-control" style="margin-top:0px;" placeholder="Enter the email" />
+            <div class="input-group-append">
+                <button class="btn bg-dark text-light" style="height:36px; border-top-left-radius: 0px; border-bottom-left-radius: 0px; width:100px;" id="sendOTP">Get OTP</button>
+            </div>
+          </div>
+          <div class="input-group mb-3">
+            <input type="text" id="otp" class="form-control" style="margin-top:0px;" placeholder="Enter the OTP" />
+            <div class="input-group-append">
+                <button class="btn bg-dark text-light" style="height:36px; border-top-left-radius: 0px; border-bottom-left-radius: 0px; width:100px;" id="verifyOTP">Verify</button>
+            </div>
+          </div>
+          <div class="form-group" align="justify">
+            <input type="password" id="pswd" class="form-control" placeholder="Type new password" />
+          </div>
+          <div class="form-group" align="justify" style="margin-top:15px;">
+            <input type="password" id="pswd2" class="form-control" placeholder="Confirm password" />
+          </div>
+          <br/>
+          <button class="btn bg-dark text-light btn-block" style="height:38px;" id="change">Change Password</button>
+      </div>
+
+
+
+  <!-- MDB -->
+  <script type="text/javascript" src="static/js/mdb.min.js"></script>
+  <!-- Custom scripts -->
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+  <script type="text/javascript" src="https://control.msg91.com/app/assets/otp-provider/otp-provider.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-cookie/1.4.1/jquery.cookie.min.js"></script>
+  <script>
+    otp = ""
+    $("#sendOTP").click(()=>{
+        uname = $("#uname").val()
+        if (uname != ""){
+            $.ajax({
+            url: "/sendOTP",
+            method: "POST",
+            data: {
+                uname: uname
+            },
+            success: function(response){
+                alert("OTP Sended!")
+                otp = response.otp
+            }
+        })
+        } else{
+            alert("Please enter a valid email address!")
+        }
+        
+    })
+
+    ch = true
+    $("#verifyOTP").click(function(){
+        console.log()
+        if($("#otp").val() != otp && ch){
+            alert("Invalid OTP")
+        } else{
+            $("#otp").val("VERIFIED")
+            $("#otp").css("color", "green")
+            $("#otp").attr("disabled", "disabled")
+            ch = false
+        }
+    })
+
+    $("#change").click(function(){
+        pswd = $("#pswd").val()
+        pswd2 = $("#pswd2").val()
+        if (pswd == pswd2 && pswd.length >= 8 && !ch){
+            $.ajax({
+            url: "/changepassword",
+            method: "POST",
+            data: {
+                user: uname,
+                cpswd: "000",
+                npswd: pswd2,
+                utype: "EMPLOYEE"
+            },
+            success: function(response){
+                if(response.success){
+                  alert("Password changed!")
+                  window.location.href = response.redirect
+                } else{
+                  alert("Password reset failed!")
+                }
+            }
+        })
+        } else{
+            alert("Mismatching password or invalid otp!")
+        }
+    })
+
+  </script>
+</body>
+
+</html>

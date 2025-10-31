@@ -1,0 +1,10 @@
+flask
+tensorflow
+numpy
+flask_socketio
+requests
+pycryptodome
+eciespy
+face_recognition
+dlib==20.0.0
+nltk

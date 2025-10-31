@@ -1,0 +1,846 @@
+@import url('https://fonts.googleapis.com/css?family=Exo:400,700');
+
+* {
+    margin: 0px;
+    padding: 0px;
+}
+
+/* Video Call Styles */
+.video-call-modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.9);
+    z-index: 10000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.video-call-container {
+    width: 90%;
+    max-width: 1200px;
+    height: 80%;
+    background: #1a1a1a;
+    border-radius: 15px;
+    overflow: hidden;
+    position: relative;
+}
+
+.video-call-header {
+    background: #2d2d2d;
+    padding: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: white;
+}
+
+.call-info h5 {
+    margin: 0;
+    font-size: 1.2em;
+}
+
+.call-info p {
+    margin: 5px 0 0 0;
+    font-size: 0.9em;
+    color: #ccc;
+}
+
+.call-controls {
+    display: flex;
+    gap: 10px;
+}
+
+.call-controls button {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    border: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2em;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.call-controls button:hover {
+    transform: scale(1.1);
+}
+
+.video-container {
+    position: relative;
+    width: 100%;
+    height: calc(100% - 100px);
+    background: #000;
+}
+
+#remoteVideo {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+#localVideo {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    width: 200px;
+    height: 150px;
+    object-fit: cover;
+    border-radius: 10px;
+    border: 2px solid #4CAF50;
+    z-index: 10;
+}
+
+/* Audio elements for audio-only calls */
+#remoteAudio, #localAudio {
+    display: none; /* Hidden by default, shown only for audio calls */
+}
+
+#remoteAudio {
+    width: 100%;
+    height: 100%;
+}
+
+#localAudio {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    width: 200px;
+    height: 50px;
+    border-radius: 10px;
+    border: 2px solid #4CAF50;
+    z-index: 10;
+}
+
+/* Incoming Call Modal */
+.incoming-call-modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.8);
+    z-index: 10001;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.incoming-call-container {
+    background: white;
+    padding: 40px;
+    border-radius: 20px;
+    text-align: center;
+    max-width: 400px;
+    width: 90%;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+}
+
+.caller-avatar {
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    margin-bottom: 20px;
+    object-fit: cover;
+}
+
+.caller-info h4 {
+    margin: 10px 0;
+    color: #333;
+}
+
+.caller-info p {
+    color: #666;
+    margin-bottom: 30px;
+}
+
+.incoming-call-controls {
+    display: flex;
+    justify-content: center;
+    gap: 30px;
+}
+
+.incoming-call-controls button {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    border: none;
+    font-size: 1.5em;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.incoming-call-controls button:hover {
+    transform: scale(1.1);
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .video-call-container {
+        width: 95%;
+        height: 85%;
+    }
+    
+    #localVideo {
+        width: 120px;
+        height: 90px;
+        top: 10px;
+        right: 10px;
+    }
+    
+    .call-controls button {
+        width: 45px;
+        height: 45px;
+        font-size: 1em;
+    }
+}
+
+body {
+    font-family: 'Exo', sans-serif;
+}
+
+
+.context {
+    width: 100%;
+    position: absolute;
+    top: 50vh;
+
+}
+
+.context h1 {
+    text-align: center;
+    color: #fff;
+    font-size: 50px;
+}
+
+
+.area {
+    background: #1b1e44;
+    background: -webkit-linear-gradient(to left, #8f94fb, #4e54c8);
+    width: 100%;
+    height: 100vh;
+
+
+}
+
+.circles {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+}
+
+.circles li {
+    position: absolute;
+    display: block;
+    list-style: none;
+    width: 20px;
+    height: 20px;
+    background: rgba(255, 255, 255, 0.2);
+    animation: animate 25s linear infinite;
+    bottom: -150px;
+
+}
+
+.circles li:nth-child(1) {
+    left: 25%;
+    width: 80px;
+    height: 80px;
+    animation-delay: 0s;
+}
+
+
+.circles li:nth-child(2) {
+    left: 10%;
+    width: 20px;
+    height: 20px;
+    animation-delay: 2s;
+    animation-duration: 12s;
+}
+
+.circles li:nth-child(3) {
+    left: 70%;
+    width: 20px;
+    height: 20px;
+    animation-delay: 4s;
+}
+
+.circles li:nth-child(4) {
+    left: 40%;
+    width: 60px;
+    height: 60px;
+    animation-delay: 0s;
+    animation-duration: 18s;
+}
+
+.circles li:nth-child(5) {
+    left: 65%;
+    width: 20px;
+    height: 20px;
+    animation-delay: 0s;
+}
+
+.circles li:nth-child(6) {
+    left: 75%;
+    width: 110px;
+    height: 110px;
+    animation-delay: 3s;
+}
+
+.circles li:nth-child(7) {
+    left: 35%;
+    width: 150px;
+    height: 150px;
+    animation-delay: 7s;
+}
+
+.circles li:nth-child(8) {
+    left: 50%;
+    width: 25px;
+    height: 25px;
+    animation-delay: 15s;
+    animation-duration: 45s;
+}
+
+.circles li:nth-child(9) {
+    left: 20%;
+    width: 15px;
+    height: 15px;
+    animation-delay: 2s;
+    animation-duration: 35s;
+}
+
+.circles li:nth-child(10) {
+    left: 85%;
+    width: 150px;
+    height: 150px;
+    animation-delay: 0s;
+    animation-duration: 11s;
+}
+
+.circles li:nth-child(11) {
+    left: 85%;
+    width: 100px;
+    height: 100px;
+    animation-delay: 0s;
+    animation-duration: 14s;
+}
+
+.circles li:nth-child(12) {
+    left: 85%;
+    width: 80px;
+    height: 150px;
+    animation-delay: 0s;
+    animation-duration: 11s;
+}
+
+.circles li:nth-child(13) {
+    left: 85%;
+    width: 150px;
+    height: 150px;
+    animation-delay: 0s;
+    animation-duration: 41s;
+}
+
+
+
+@keyframes animate {
+
+    0% {
+        transform: translateY(0) rotate(0deg);
+        opacity: 1;
+        border-radius: 0;
+    }
+
+    100% {
+        transform: translateY(-1000px) rotate(720deg);
+        opacity: 0;
+        border-radius: 50%;
+    }
+
+}
+
+
+.logreg {
+    z-index: 999;
+    position: fixed;
+    height: 500px;
+    width: 350px;
+    background-color: rgba(255, 255, 255, 1);
+    border-radius: 10px;
+    transform: translate(150%, 30%);
+}
+
+.buttonPOS {
+    position: fixed;
+    transform: translate(45%, -40%);
+}
+
+.actives {
+
+    background-color: #1b1e44;
+    color: #e3ebf7;
+
+}
+
+.btn2 {
+
+    background-color: #e3ebf7;
+    color: #1b1e44;
+
+}
+
+.btn2:hover {
+    background-color: #1b1e44;
+    color: #e3ebf7;
+}
+
+.logoalign {
+    transform: translate(33%, 70%);
+}
+
+
+.otp-container {
+    margin-top:175px;
+}
+
+.otp-input {
+    width: 40px;
+    height: 40px;
+    text-align: center;
+    font-size: 24px;
+    margin-right: 5px;
+    border-radius: 10px;
+}
+
+
+
+.timer-container {
+    margin-top: 10px;
+    font-size: 24px;
+}
+
+
+/* Styles for the canvas container */
+.canvas-container {
+    position: relative;
+    width: 200px;
+    height: 200px;
+    overflow: hidden;
+    border-radius: 50%;
+    border: 3px solid #1b1e44;
+    background-color: #1b1e44;
+  }
+  
+  /* Styles for the canvas element */
+  #roundedCanvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%; /* Make the canvas itself rounded */
+  }
+  
+
+  .widget{
+    z-index: 999;
+    position: fixed;
+    transform: translate(5%, 5%);
+    width: 90%;
+    height: 90%;
+    border-radius: 10px;
+  }
+
+
+  .sidebar{
+    background-color:#d8d4d1;
+    width: 25vw;
+    height: 90vh;
+    position: fixed;
+    top: 0px;
+    left: 5vw;
+    box-shadow: 2px 1px 15px 2px rgba(0,0,0,0.67);
+    z-index: 99;
+    overflow-y: scroll;
+  }
+
+
+
+  .chatbar{
+    background-color:#d8d4d1;
+    height: 90vh;
+    width: 60vw;
+    border-top-right-radius: 1.5vh;
+    border-bottom-right-radius: 1.5vh;
+    position: fixed;
+    top: 0px;
+    left: 30vw;
+  }
+
+  .settings{
+    background-color:#1b1e44;
+    height: 90vh;
+    width: 5vw;
+    border-top-left-radius: 1.5vh;
+    border-bottom-left-radius: 1.5vh;
+  }
+
+
+  .ico{
+    font-size: 3vh;
+    color: white;
+    cursor: pointer;
+    margin-bottom: 3.5vh;
+  }
+  .ico:hover{
+    transform: scale(1.35);
+  }
+
+.act{
+    border-right: 5px solid #1b1e44;
+}
+
+
+#searchbox{
+    border-top-right-radius: 20px;
+    border-bottom-right-radius: 20px;
+    margin-left: -2px;
+    
+}
+
+#searchbox:focus{
+    border: none;
+    outline: none;
+}
+
+.profile{
+    height: 10vh;
+    width: 100%;
+    background-color:#ffffff;
+    margin-bottom: 15px;
+    cursor: pointer;
+    padding: 15px;
+}
+
+.profile:hover{
+    border-right: 5px solid #1b1e44;
+}
+
+.profile-image {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+  }
+
+  .profile-head{
+    font-weight: bold;
+    color: #1b1e44;
+    font-size: 15px;
+    padding-left: 15px;
+  }
+
+  .email{
+    font-size: 14px;
+    padding-left: 15px;
+  }
+
+  .sidebar::-webkit-scrollbar{
+    width: 0px;
+  }
+
+  .search-head{
+    position: fixed;
+    width: 25vw;
+    background-color: #d8d4d1;
+    height: 10vh;
+    box-shadow: -1px 10px 11px -6px rgba(0,0,0,0.75);
+  }
+
+  .bottom-chat{
+    position: fixed;
+    top: 82vh;
+    width: 55vw;
+    left: 32vw;;
+    background-color: white;
+    height: 50px;
+    padding-top: 13px;
+  }
+
+  .chat-header{
+    position: fixed;
+    width: 55vw;
+    left: 32vw;
+    height: 50px;
+    background-color: #1b1e44;
+    top: 10px;
+  }
+
+  .p2{
+    height: 30px;
+    width: 30px;
+    margin-top: 10px;
+    margin-left: 25px;
+  }
+
+  .chat-body{
+    position: fixed;
+    width: 55vw;
+    left: 32vw;
+    background-color: white;
+    height: 80vh;
+    top: 60px;
+    padding: 25px;
+    overflow-y: scroll;
+  }
+
+  .chat-body::-webkit-scrollbar{
+    display: none;
+  }
+
+  .message::-webkit-scrollbar{
+    width: 0px;
+  }
+
+  .send-msg{
+    padding: 15px;
+    padding-right: 25px;
+    border-radius: 10px;
+    margin-bottom: 15px;
+    display: inline-block;
+  }
+
+  .recieve-msg{
+    padding: 15px;
+    padding-right: 25px;
+    border-radius: 10px;
+    margin-bottom: 15px;
+    display: inline-block;
+  }
+
+  .send{
+    background-color: #d8d4d1;
+    margin-left: auto;
+    margin-right: 0;
+  }
+
+  .recieve{
+    background-color: #b8caef;
+    margin-left: 0;
+    margin-right: auto;
+  }
+
+  .msg-time{
+    color: #333886;
+    font-size: 13px;
+    text-align: right;
+    float: right;
+  }
+
+  .image-preview{
+    position: fixed;
+    top: 35vh;
+    left: 35vw;
+    z-index: 1000;
+    width: 35vw;
+    height: 45vh;
+    border: 3px solid #1b1e44;
+    background-color: #1b1e44;
+    border-radius: 10px;
+    padding: 20px;
+    
+  }
+
+  .image-preview img {
+    max-width: 100%;
+    height: auto;
+    max-height: 35vh;
+    background-color: white;
+    padding: 15px;
+    padding-top: 25px;
+    padding-bottom: 25px;
+    margin-top: 5px;
+  }
+
+  #close-preview, #close-settings{
+    color: white;
+    font-size: 25px;
+    cursor: pointer;
+    margin-top: -10px;
+    margin-right: -10px;
+  }
+
+  #close-settings{
+    margin-top: 10px;
+    margin-right: 10px;
+  }
+
+
+  .imglim{
+    max-width: 100%;
+    height: auto;
+    max-height: 35vh;
+  }
+
+
+  .mindiv{
+    position: sticky;
+    top: 7vh;
+    left: 77.93vw;
+    width: 130px;
+    height: 140px;
+    z-index: 1001;
+    background-color: #1b1e44;
+    display: none;
+  }
+
+  .min-span{
+    position: static;
+    color: white;
+    padding: 5px;
+    font-size: 14px;
+    cursor: pointer;
+    height: 35px;
+  }
+
+  .min-span:hover{
+    background-color: #333886;
+  }
+
+
+
+.inv{
+  filter: grayscale()
+}
+
+
+.image-cont{
+  border-radius: 50%;
+  background-color: white;
+  width: 160px;
+  height: 160px;
+}
+
+.image-cont:hover{
+  backdrop-filter: blur(80px);
+  content: url(../assets/imgs/ico.png);
+}
+
+.img-fit{
+  height: 100%;
+  width: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.scroll2::-webkit-scrollbar{
+  display: none;
+}
+
+.scale2:hover{
+  transform: scale(1.15)
+}
+
+/* ===== Modern/Pro Video Call Modal Enhancements ===== */
+.glass-bg {
+    background: rgba(18,22,40, 0.7) !important;
+    backdrop-filter: blur(16px);
+}
+.glass-blur {
+    background: rgba(30, 34, 50, 0.8);
+    backdrop-filter: blur(16px);
+    border-bottom-left-radius: 30px;
+    border-bottom-right-radius: 30px;
+    box-shadow: 0 8px 32px 0 rgba(25,14,57,0.5);
+}
+.pro-bg {
+    background:linear-gradient(135deg, #24294990 0%, #14b8a690 100%);
+    border-radius: 30px;
+    box-shadow: 0 8px 32px 0 rgba(25,14,57,0.4);
+}
+
+.pro-video {
+    background: linear-gradient(110deg, #23244aC0 0%, #202435C0 100%);
+    border-bottom-left-radius:30px;
+    border-bottom-right-radius: 30px;
+}
+
+.btn-pro {
+    border: none;
+    border-radius: 999px !important;
+    background: #39328b;
+    color: #fff !important;
+    font-size: 1.8em;
+    width: 68px;
+    height: 68px;
+    box-shadow: 0 2px 14px #0004;
+    margin: 0 14px;
+    display: flex; align-items: center; justify-content: center;
+    transition: background 0.2s, box-shadow 0.2s, transform 0.1s;
+}
+.btn-pro:active, .btn-pro:focus {
+    outline: none;
+    background: #4c59a1;
+    transform: scale(0.97);
+}
+.btn-danger-pro { background: linear-gradient(135deg, #d8393a 70%, #a92433); }
+.btn-danger-pro:hover { background: #d8393a; transform: scale(1.06); }
+.btn-mute-pro     { background: linear-gradient(135deg, #344765 85%, #55757b); }
+.btn-mute-pro:hover { background: #26526b; }
+.btn-video-pro    { background: linear-gradient(135deg, #144cae 60%, #28cec5); }
+.btn-video-pro:hover { background: #1660db; }
+.btn-accept-pro   { background: linear-gradient(135deg, #28d17c 75%, #117748 99%); }
+.btn-accept-pro:hover { background: #1dc95d; }
+.btn-decline-pro  { background: linear-gradient(135deg, #f2193a 85%, #ad2444 99%); }
+.btn-decline-pro:hover { background: #f2193a; }
+
+.pro-controls    { justify-content: center; gap: 18px; }
+.pro-incoming-controls { justify-content: center; gap: 48px; margin-top: 12px; }
+
+.timerPro {
+    font-size: 1.1em; color: #e6e6e6; background:#202a3da8; border-radius:10px; padding:2px 14px; font-weight:bold; display:inline-block; margin-top:6px;
+}
+.pro-avatar {
+    width: 125px; height: 125px; border-radius: 100%; border: 6px solid #14b8a6; box-shadow: 0 2px 42px #2c1d5c30; object-fit: cover; background:#efefef; margin: 0 auto 16px auto;
+}
+.pro-caller { font-size: 1.4em; margin: 12px 0 4px 0; color: #232948; letter-spacing: 0.01em; }
+.pro-type { color:#14b8a6; margin-bottom:20px; letter-spacing: 0.06em; }
+/* Glass/gradient for incoming modal */
+.incoming-call-glass { background: rgba(239, 253, 255, 0.83); backdrop-filter: blur(10px); border-radius:30px; box-shadow: 0 4px 24px #2329481a; }
+
+/* Pulse ring animation for incoming call */
+.callpulse {
+    width: 74px; height: 74px; position: absolute; top: 22px; left: 0; right: 0; margin: auto;
+    border-radius: 50%; background: transparent; z-index: 0;
+    box-shadow: 0 0 0 0 #14b8a6;
+    animation: calleePulse 1.7s infinite cubic-bezier(.36, .11, .89, .32);
+}
+@keyframes calleePulse {
+    0%   { box-shadow: 0 0 0 0 #14b8a688; }
+    70%  { box-shadow: 0 0 0 24px #14b8a600; }
+    100% { box-shadow: 0 0 0 0 #14b8a600; }
+}
+
+/* Make videos in modals higher contrast and with soft corners */
+#remoteVideo, #localVideo {
+    border-radius: 20px;
+    box-shadow: 0 2px 42px #1a1c2c55;
+}
+
+/* All scrollbars subtle */
+::-webkit-scrollbar {
+  width: 7px;
+  background: #23294833;
+}
+::-webkit-scrollbar-thumb {
+  background: #b3bbc360;
+  border-radius: 6px;
+}
+  
