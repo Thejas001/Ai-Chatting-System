@@ -5,19 +5,20 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
   <meta http-equiv="x-ua-compatible" content="ie=edge" />
-  <title>ChatLink</title>
+  <title>ChatLink Secure Workspace</title>
   <!-- MDB icon -->
   <link rel="icon" href="../static/img/logo.png" type="image/x-icon" />
   <!-- Font Awesome -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
-  <!-- Google Fonts Roboto -->
+  <!-- Google Fonts -->
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700;900&display=swap" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" />
   <!-- MDB -->
   <link rel="stylesheet" href="../static/css/mdb.min.css" />
-  <link href="../static/style2.css" rel="stylesheet">
+  <link href="../static/style2.css?v=2" rel="stylesheet">
 </head>
 
-<body>
+<body class="auth-page">
 
   <!-- <div class="context">
     
@@ -27,40 +28,51 @@
 
   </div> -->
 
-  <div class="logreg">
-    <div class="buttonPOS">
+  <div class="auth-layout">
+    <section class="auth-showcase" aria-label="ChatLink security summary">
+      <img src="../static/img/logo.png" alt="ChatLink" class="auth-showcase__logo">
+      <div>
+        <p class="auth-showcase__eyebrow">Private Workspace</p>
+        <h2>Message, verify, and call with safer conversations.</h2>
+        <p>Built for clean communication with account protection, content checks, and real-time chat.</p>
+      </div>
+    </section>
 
-      <div class="btn-group" role="group">
-        <button type="button" class="btn actives" style="font-weight:bold;" id="logbtn">Login</button>
-        <button type="button" class="btn btn2" style="font-weight:bold;" id="regbtn">Register</button>
+    <main class="logreg" id="logreg">
+      <div class="auth-brand">
+        <div class="auth-brand__badge">Secure Chat Workspace</div>
+        <h1>ChatLink</h1>
+        <p>Sign in or create an account to continue.</p>
+      </div>
+      <div class="buttonPOS">
+
+        <div class="btn-group" role="group">
+          <button type="button" class="btn actives" id="logbtn">Login</button>
+          <button type="button" class="btn btn2" id="regbtn">Register</button>
+        </div>
+
       </div>
 
-    </div>
-
-    <div id="logdiv">
-      <div id="log1" style="display:block">
-        <div class="logoalign">
-          <img src="https://enforcementdirectorate.gov.in/themes/ed/images/koo-logo.png" height="110" width="115">
-        </div>
-        <div style="margin-top:95px;">
-          <div class="col-lg-10 mx-auto">
+      <div id="logdiv">
+        <div id="log1" class="auth-step" style="display:block">
+          <div class="logoalign">
+            <div class="auth-logo">CL</div>
+          </div>
+          <div class="auth-form-stack">
             <input type="email" class="form-control" id="uname" aria-describedby="emailHelp" placeholder="Username">
-            <input type="password" class="form-control" id="pswd" placeholder="Password" style="margin-top:15px;">
-            <button type="button" class="btn btn-block actives" style="font-weight:bold; margin-top:20px;"
-              id="login">Submit</button>
+            <input type="password" class="form-control" id="pswd" placeholder="Password">
+            <button type="button" class="btn btn-block actives" id="login">Submit</button>
+          </div>
+
+          <div class="auth-help">
+            <a href="#" id="openreset">Forgot Password</a>
           </div>
         </div>
 
-        <div align="left" style="margin-top:5px; margin-left:30px;">
-          <a href="#" id="openreset">Forgot Password</a>
-        </div>
-      </div>
-
-      <div id="log2" style="display: none">
-        <div align="center">
+        <div id="log2" class="auth-step auth-step--center" style="display: none">
 
           <div class="otp-container">
-            <label style="color: #1b1e44">Enter the OTP</label>
+            <label>Enter the OTP</label>
             <br />
             <input type="text" maxlength="1" class="otp-input" id="digit1" onkeyup="moveToNext(this, 'digit2')">
             <input type="text" maxlength="1" class="otp-input" id="digit2" onkeyup="moveToNext(this, 'digit3')">
@@ -72,38 +84,30 @@
             <span style="font-size:17px;">OTP expired in</span><br /><span id="timer">06:00</span>
           </div>
         </div>
-      </div>
 
-      <div id="log3" style="display:none">
-        <div align="center" style="margin-top:120px;">
+        <div id="log3" class="auth-step auth-step--center" style="display:none">
           <div class="canvas-container">
             <canvas id="roundedCanvas"></canvas>
           </div>
           <br />
-          <button type="button" class="btn btn2" style="font-weight:bold;" id="captureBtn">Submit</button>
+          <button type="button" class="btn btn2" id="captureBtn">Submit</button>
         </div>
       </div>
-    </div>
 
 
-    <div id="regdiv" style="display: none">
-      <div id="reg1" style="display: block">
-        <div style="margin-top:120px;">
-          <div class="col-lg-10 mx-auto">
+      <div id="regdiv" style="display: none">
+        <div id="reg1" class="auth-step" style="display: block">
+          <div class="auth-form-stack">
             <input type="text" class="form-control" id="fname" placeholder="Full Name">
-            <input type="email" class="form-control" id="uname2" aria-describedby="emailHelp" placeholder="Username"
-              style="margin-top:15px;">
-            <input type="password" class="form-control" id="pswd2" placeholder="Type your password"
-              style="margin-top:15px;">
-            <input type="password" class="form-control" id="cpswd" placeholder="Confirm password"
-              style="margin-top:15px;">
-            <button type="button" class="btn btn-block actives" style="font-weight:bold; margin-top:20px;"
-              id="register">Register</button>
+            <input type="email" class="form-control" id="uname2" aria-describedby="emailHelp" placeholder="Username">
+            <input type="password" class="form-control" id="pswd2" placeholder="Type your password">
+            <input type="password" class="form-control" id="cpswd" placeholder="Confirm password">
+            <button type="button" class="btn btn-block actives" id="register">Register</button>
           </div>
         </div>
       </div>
-    </div>
 
+    </main>
   </div>
 
 

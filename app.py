@@ -60,6 +60,8 @@ def upload(payload, name, owner_hash):
 app = Flask(__name__)
 socketio = SocketIO(app, cors_allowed_origins='*')
 
+DB_PATH = os.path.join("assets", "db", "chatlink.db")
+
 hash = (lambda pswd: hs.sha256(pswd.encode('utf-8')).hexdigest())
 genKey = (lambda p1,p2: hs.sha256((p1+p2).encode()).hexdigest()[:16])
 check = False
@@ -73,10 +75,69 @@ def bytes2url(data):
 active_users = {}
 
 
+def get_db_connection():
+    conn = sql.connect(DB_PATH)
+    conn.row_factory = sql.Row
+    return conn
+
+
+def initialize_database():
+    """Bootstrap the local SQLite database if it does not exist yet."""
+    os.makedirs(os.path.dirname(DB_PATH), exist_ok=True)
+    conn = get_db_connection()
+    cur = conn.cursor()
+    cur.execute("""
+        CREATE TABLE IF NOT EXISTS USER (
+            FULLNAME TEXT NOT NULL,
+            USERNAME TEXT PRIMARY KEY,
+            PASSWORD TEXT NOT NULL,
+            AUTH_TYPE INTEGER DEFAULT 1,
+            FACE TEXT,
+            IMAGE TEXT
+        )
+    """)
+    cur.execute("""
+        CREATE TABLE IF NOT EXISTS KEYMANAGER (
+            USERNAME TEXT PRIMARY KEY,
+            PUBLIC TEXT,
+            PRIVATE TEXT
+        )
+    """)
+    cur.execute("""
+        CREATE TABLE IF NOT EXISTS message (
+            sender TEXT NOT NULL,
+            reciever TEXT NOT NULL,
+            message BLOB NOT NULL,
+            datetime TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            mtype INTEGER DEFAULT 0,
+            delivered INTEGER DEFAULT 0
+        )
+    """)
+    cur.execute("""
+        CREATE TABLE IF NOT EXISTS FILEMANAGER (
+            USERNAME TEXT NOT NULL,
+            FILENAME TEXT NOT NULL,
+            URL TEXT NOT NULL
+        )
+    """)
+    cur.execute("""
+        CREATE TABLE IF NOT EXISTS video_call_logs (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            caller TEXT NOT NULL,
+            recipient TEXT NOT NULL,
+            event_type TEXT NOT NULL,
+            duration INTEGER DEFAULT 0,
+            timestamp TEXT NOT NULL
+        )
+    """)
+    conn.commit()
+    conn.close()
+
+
 def ensure_message_schema():
     """Ensure the MESSAGE table has a `delivered` column we can use to mark socket delivery."""
     try:
-        conn = sql.connect(r"assets/db/chatlink.db")
+        conn = get_db_connection()
         cur = conn.cursor()
         # Try to add the column if it doesn't exist. SQLite will error if it already exists; ignore.
         try:
@@ -96,6 +157,7 @@ def ensure_message_schema():
 
 
 # Ensure schema on startup
+initialize_database()
 ensure_message_schema()
 
 @socketio.on('connect')
@@ -125,7 +187,7 @@ def handle_login(data):
 
     # Deliver any undelivered messages to this user (then mark delivered)
     try:
-        conn = sql.connect(r"assets/db/chatlink.db")
+        conn = get_db_connection()
         cur = conn.cursor()
         cur.execute("SELECT rowid, sender, message, mtype FROM message WHERE reciever=? AND delivered=0 ORDER BY datetime ASC", (username,))
         rows = cur.fetchall()
@@ -142,7 +204,13 @@ def handle_login(data):
                     payload = None
             if payload is not None:
                 isFile = True if mtype else False
-                emit('message', [payload, isFile, sender], room=request.sid)
+                sender_meta = cur.execute(
+                    "SELECT FULLNAME, IMAGE FROM USER WHERE USERNAME=?",
+                    (sender,)
+                ).fetchone()
+                sender_name = sender_meta[0] if sender_meta else sender
+                sender_image = sender_meta[1] if sender_meta else None
+                emit('message', [payload, isFile, sender, sender_name, sender_image], room=request.sid)
                 try:
                     cur.execute("UPDATE message SET delivered=1 WHERE rowid=?", (rowid,))
                 except Exception:
@@ -185,7 +253,7 @@ def handle_message(data):
     
     # msg = f"<img src='{data['message']}' class='imglim'>" if file else data['message']
     encrypted_msg = encrypt(msg, genKey(data['sender'], data['recipient']))
-    conn = sql.connect(r"assets/db/chatlink.db")
+    conn = get_db_connection()
     cursor = conn.cursor()
     # Insert message (delivered defaults to 0)
     cursor.execute("INSERT INTO message (sender, reciever, message) VALUES (?,?,?)", (data['sender'], data['recipient'], encrypted_msg))
@@ -197,7 +265,13 @@ def handle_message(data):
     for sid, username in active_users.items():
         if username == recipient_username:
             try:
-                emit('message', [data['message'], file, data['sender']], room=sid)
+                sender_meta = cursor.execute(
+                    "SELECT FULLNAME, IMAGE FROM USER WHERE USERNAME=?",
+                    (data['sender'],)
+                ).fetchone()
+                sender_name = sender_meta[0] if sender_meta else data['sender']
+                sender_image = sender_meta[1] if sender_meta else None
+                emit('message', [data['message'], file, data['sender'], sender_name, sender_image], room=sid)
                 delivered = True
                 try:
                     cursor.execute("UPDATE message SET delivered=1 WHERE rowid=?", (rowid,))
@@ -363,7 +437,7 @@ def handle_video_call_log(data):
     call_duration = data.get('duration', 0)
     
     # Log to database for security audit
-    conn = sql.connect(r"assets/db/chatlink.db")
+    conn = get_db_connection()
     cursor = conn.cursor()
     cursor.execute("""
         INSERT INTO video_call_logs (caller, recipient, event_type, duration, timestamp) 
@@ -380,8 +454,13 @@ def handle_video_call_security_check(data):
     recipient = data['recipient']
     
     # Check if both users are authenticated and active
-    caller_active = caller in active_users.values()
-    recipient_active = recipient in active_users.values()
+    active_normalized = {
+        str(username).strip().lower()
+        for username in active_users.values()
+        if username
+    }
+    caller_active = str(caller).strip().lower() in active_normalized
+    recipient_active = str(recipient).strip().lower() in active_normalized
     
     if not caller_active or not recipient_active:
         emit('video_call_security_failed', {
@@ -428,8 +507,11 @@ logotp_s = {}
 def login():
     uname = request.form['uname']
     pswd = hash(request.form['pswd'])
-    conn = sql.connect(r"assets\db\chatlink.db")
-    res = conn.execute(f"SELECT COUNT(*), AUTH_TYPE FROM USER WHERE USERNAME LIKE '%{uname}%' AND PASSWORD='{pswd}'").fetchone()
+    conn = get_db_connection()
+    res = conn.execute(
+        "SELECT COUNT(*), AUTH_TYPE FROM USER WHERE USERNAME = ? AND PASSWORD = ?",
+        (uname, pswd)
+    ).fetchone()
     print(res)
     if res[0]:
         if res[1] == 2 or res[1] == 3:
@@ -444,7 +526,7 @@ def clearchat():
     currentUser = request.form['user']
     currentRecipient = request.form['recipient']
 
-    conn = sql.connect(r"assets\db\chatlink.db")
+    conn = get_db_connection()
     cursor = conn.cursor()
     cursor.execute("DELETE FROM message WHERE sender=? AND reciever=? or sender=? AND reciever=?", (currentUser, currentRecipient, currentRecipient, currentUser))
     conn.commit()
@@ -468,8 +550,8 @@ def validate3F():
     try:
         uname = request.form['uname']
         img = request.form['img']
-        conn = sql.connect(r"assets/db/chatlink.db")
-        face1 = conn.execute(f"SELECT FACE FROM USER WHERE USERNAME='{uname}'").fetchone()[0]
+        conn = get_db_connection()
+        face1 = conn.execute("SELECT FACE FROM USER WHERE USERNAME=?", (uname,)).fetchone()[0]
         face1 = loads(b64decode(face1))
         face2 = extract_face(img)
         res = "1" if compare(face1, face2)[0] else "0"
@@ -501,7 +583,7 @@ def register():
         del regotp_s[uname]
         try:
             private, public = generate_keys()
-            conn = sql.connect(r"assets\db\chatlink.db")
+            conn = get_db_connection()
             cursor = conn.cursor()
             cursor.execute("INSERT INTO USER (FULLNAME, USERNAME, PASSWORD, AUTH_TYPE) VALUES (?, ?, ?, ?)", (fname, uname, pswd, 1))
             cursor.execute("INSERT INTO KEYMANAGER VALUES (?, ?, ?)", (uname, public, private))
@@ -526,17 +608,25 @@ def getmessage():
     user = request.form['user']
     recipient = request.form['recipient']
     print(user, recipient)
-    conn = sql.connect(r"assets\db\chatlink.db")
-    res = conn.execute("SELECT sender, message, datetime, reciever, mtype FROM message WHERE sender=? OR sender=? ORDER BY datetime ASC", (user, recipient)).fetchall()
+    conn = get_db_connection()
+    res = conn.execute(
+        """
+        SELECT sender, message, datetime, reciever, mtype
+        FROM message
+        WHERE (sender=? AND reciever=?) OR (sender=? AND reciever=?)
+        ORDER BY datetime ASC
+        """,
+        (user, recipient, recipient, user)
+    ).fetchall()
     rs_set = []
     for i in res:
         try:
             msg = decrypt(i[1], genKey(user, recipient))
-            rs_set.append([i[0], msg, i[2], i[3]])
+            rs_set.append([i[0], msg, i[2], i[3], i[4]])
         except Exception as ex:
             try:
                 msg = decrypt(i[1], genKey(recipient, user))
-                rs_set.append([i[0], msg, i[2], i[3]])
+                rs_set.append([i[0], msg, i[2], i[3], i[4]])
             except:
                 pass
             pass
@@ -550,13 +640,13 @@ def uploadfiles():
         fname = request.form["fname"]
         file = request.files["file"]
         file.save(f"Saved\\{fname}")
-        conn = sql.connect(r"db\users.db")
-        public = conn.execute(f"SELECT PUBLIC FROM KEYMANAGER WHERE USERNAME='{uname}'").fetchone()[0]
+        conn = get_db_connection()
+        public = conn.execute("SELECT PUBLIC FROM KEYMANAGER WHERE USERNAME=?", (uname,)).fetchone()[0]
         enc = encrypt(f"Saved\\{fname}", public)
         url = upload(enc, ".".join(fname.split(".")[0:-1]), hash(uname))
         os.remove(f"Saved\\{fname}")
         cursor = conn.cursor()
-        cursor.execute(f"INSERT INTO FILEMANAGER VALUES ('{uname}','{fname}','{url}')")
+        cursor.execute("INSERT INTO FILEMANAGER VALUES (?, ?, ?)", (uname, fname, url))
         conn.commit()
         return jsonify({'success': True})
     except Exception as ex:
@@ -571,11 +661,11 @@ def changepassword():
     cpswd = hash(request.form['cpswd'])
     npswd = hash(request.form['npswd'])
     try:
-        conn = sql.connect(r"assets/db/chatlink.db")
+        conn = get_db_connection()
         cursor = conn.cursor()
-        cursor.execute(f"UPDATE USER SET PASSWORD='{npswd}' WHERE USERNAME='{user}' AND PASSWORD='{cpswd}'")
+        cursor.execute("UPDATE USER SET PASSWORD=? WHERE USERNAME=? AND PASSWORD=?", (npswd, user, cpswd))
         conn.commit()
-        return jsonify({'success': True})
+        return jsonify({'success': cursor.rowcount > 0})
     except Exception as ex:
         print(ex)
         return jsonify({'success': False})
@@ -587,14 +677,14 @@ def changeface():
     uname = request.form['uname']
     img = request.form['img']
     try:
-        conn = sql.connect(r"assets/db/chatlink.db")
+        conn = get_db_connection()
         cursor = conn.cursor()
         face = extract_face(img)
         if face == 0 or len(face) == 0:
             return jsonify({'success': False, 'msg': "No face detected!"})
         else:
             data = b64encode(dumps(face)).decode('utf-8')
-            cursor.execute(f"UPDATE USER SET FACE='{data}' WHERE USERNAME='{uname}'")
+            cursor.execute("UPDATE USER SET FACE=? WHERE USERNAME=?", (data, uname))
             conn.commit()
             return jsonify({'success': True})
     except Exception as ex:
@@ -606,9 +696,9 @@ def changeface():
 def authchange():
     uname = request.form['uname']
     auth = request.form['auth']
-    conn = sql.connect(r"assets/db/chatlink.db")
+    conn = get_db_connection()
     cursor = conn.cursor()
-    cursor.execute(f"UPDATE USER SET AUTH_TYPE='{auth}' WHERE USERNAME='{uname}'")
+    cursor.execute("UPDATE USER SET AUTH_TYPE=? WHERE USERNAME=?", (auth, uname))
     conn.commit()
     return jsonify({'success': True})
     
@@ -617,7 +707,7 @@ def authchange():
 def getdata():
     uname = request.form['uname']
     print(uname)
-    conn = sql.connect(r"assets/db/chatlink.db")
+    conn = get_db_connection()
     res = conn.execute("SELECT FULLNAME, IMAGE, AUTH_TYPE FROM USER WHERE USERNAME=?", (uname,)).fetchall()
     image = res[0][1]
     if image == None:
@@ -631,7 +721,7 @@ def changedp():
         uname = request.form['uname']
         image = request.form["image"]
 
-        conn = sql.connect(r"assets/db/chatlink.db")
+        conn = get_db_connection()
         cursor = conn.cursor()
         cursor.execute("UPDATE USER SET IMAGE = ? WHERE USERNAME = ?", (image, uname))
         conn.commit()
@@ -647,9 +737,9 @@ def searchfrnd():
         uname = request.form['uname']
         squery = request.form["squery"]
         print(uname, squery)
-        conn = sql.connect(r"assets/db/chatlink.db")
+        conn = get_db_connection()
         cursor = conn.cursor()
-        res = cursor.execute(f"SELECT FULLNAME, USERNAME, IMAGE FROM USER WHERE USERNAME='{squery}'").fetchone()
+        res = cursor.execute("SELECT FULLNAME, USERNAME, IMAGE FROM USER WHERE USERNAME=?", (squery,)).fetchone()
         conn.commit()
         return jsonify({'success': True, 'name': res[0], 'email': res[1], 'image': res[2]})
     except Exception as ex:
@@ -661,14 +751,58 @@ def searchfrnd():
 def getfrnds():
     try:
         uname = request.form['uname']
-        conn = sql.connect(r"assets/db/chatlink.db")
+        conn = get_db_connection()
         cursor = conn.cursor()
-        res = cursor.execute(f"SELECT FULLNAME, USERNAME, IMAGE FROM USER WHERE USERNAME NOT IN ('{uname}')").fetchall()
+        res = cursor.execute("SELECT FULLNAME, USERNAME, IMAGE FROM USER WHERE USERNAME <> ?", (uname,)).fetchall()
         conn.commit()
-        return jsonify({'success': True, 'data': res})
+        data = [[row['FULLNAME'], row['USERNAME'], row['IMAGE']] for row in res]
+        return jsonify({'success': True, 'data': data})
     except Exception as ex:
         print(ex)
         return jsonify({'success': False})
+
+
+@app.route("/recentchats", methods=["POST"])
+def recentchats():
+    try:
+        uname = request.form['uname']
+        conn = get_db_connection()
+        cursor = conn.cursor()
+        rows = cursor.execute(
+            """
+            SELECT
+                CASE
+                    WHEN sender = ? THEN reciever
+                    ELSE sender
+                END AS other_user,
+                MAX(datetime) AS last_message_at
+            FROM message
+            WHERE sender = ? OR reciever = ?
+            GROUP BY other_user
+            ORDER BY last_message_at DESC
+            """,
+            (uname, uname, uname)
+        ).fetchall()
+
+        data = []
+        for row in rows:
+            other = row["other_user"]
+            user_row = cursor.execute(
+                "SELECT FULLNAME, USERNAME, IMAGE FROM USER WHERE USERNAME=?",
+                (other,)
+            ).fetchone()
+            if user_row:
+                data.append([
+                    user_row["FULLNAME"],
+                    user_row["USERNAME"],
+                    user_row["IMAGE"],
+                    row["last_message_at"],
+                ])
+
+        return jsonify({"success": True, "data": data})
+    except Exception as ex:
+        print(ex)
+        return jsonify({"success": False, "data": []})
 
 @app.route("/sendotp2", methods=["POST"])
 def sendotp2():
@@ -682,9 +816,9 @@ def changepassword2():
         uname = request.form["uname"]
         pswd = hash(request.form['pswd1'])
 
-        conn = sql.connect(r"assets/db/chatlink.db")
+        conn = get_db_connection()
         cursor = conn.cursor()
-        cursor.execute(f"UPDATE USER SET PASSWORD = '{pswd}' WHERE USERNAME='{uname}'" )
+        cursor.execute("UPDATE USER SET PASSWORD = ? WHERE USERNAME = ?", (pswd, uname))
         conn.commit()
 
         return jsonify({'success': True})

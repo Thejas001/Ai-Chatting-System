@@ -5,20 +5,22 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
     <meta http-equiv="x-ua-compatible" content="ie=edge" />
-    <title>MoMo</title>
+    <title>ChatLink Workspace</title>
     <!-- MDB icon -->
     <link rel="icon" href="../static/img/logo.png" type="image/x-icon" />
     <!-- Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
-    <!-- Google Fonts Roboto -->
+    <!-- Google Fonts -->
     <link rel="stylesheet"
         href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700;900&display=swap" />
+    <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" />
     <!-- MDB -->
     <link rel="stylesheet" href="../static/css/mdb.min.css" />
-    <link href="../static/style2.css" rel="stylesheet">
+    <link href="../static/style2.css?v=8" rel="stylesheet">
 </head>
 
-<body style="background-color: rgb(17, 17, 29)">
+<body class="chat-app-shell">
 
     <div class="widget" id="widget">
         <div class="settings">
@@ -31,7 +33,7 @@
                 <a href="{{url_for('index')}}"><i class="fa-solid fa-right-from-bracket ico"></i></a>
             </div>
         </div>
-        <div class="sidebar scroll2" style="z-index: 2000; background-color: #1b1e44; display: none" id="open-settings">
+        <div class="sidebar scroll2" style="z-index: 2000; display: none" id="open-settings">
             <div class="" align="right">
                 <i class="fa-regular fa-circle-xmark" id="close-settings"></i>
                 <div align="center">
@@ -82,6 +84,13 @@
             </div>
         </div>
         <div class="sidebar">
+            <div class="workspace-brand">
+                <div class="workspace-brand__mark">CL</div>
+                <div>
+                    <div class="workspace-brand__eyebrow">Secure Messaging</div>
+                    <div class="workspace-brand__title">Team Inbox</div>
+                </div>
+            </div>
             <div class="search-head">
                 <div class="container-fluid">
                     <div class="input-group mb-3" style="margin-top:15px;">
@@ -114,8 +123,11 @@
             <div class="chat-header">
                 <div class="row">
                     <div class="col-lg-1">
-                        <img src="https://th.bing.com/th/id/OIP.Wx3q-wLOKPSKOr72-dR9SgHaE7?pid=ImgDet&rs=1"
-                            alt="Profile" class="img-rounded profile-image p2" id="propic">
+                        <div class="profile-avatar profile-avatar--header p2" id="propicAvatar">
+                            <span id="propicInitial">C</span>
+                            <img src="../static/img/logo.png" alt="Profile" id="propic"
+                                onerror="this.style.display='none'">
+                        </div>
                     </div>
                     <div class="col-lg-10" style=" margin-top:12px;">
                         <span id="user"
@@ -129,7 +141,13 @@
                 </div>
             </div>
 
-            <div class="chat-body" id="chatbody"></div>
+            <div class="chat-body" id="chatbody">
+                <div class="chat-empty-state">
+                    <div class="chat-empty-state__icon"><i class="fa-regular fa-comments"></i></div>
+                    <h2>Choose a conversation</h2>
+                    <p>Open a teammate from the left rail to start secure messaging, file sharing, or a call.</p>
+                </div>
+            </div>
 
             <div class="image-preview" style="display: none;" id="image-preview">
                 <div align="right">
@@ -171,6 +189,7 @@
                 </div>
             </div>
         </div>
+        <div class="message-toast" id="messageToast" role="status" aria-live="polite"></div>
     </div>
 
     <!-- Video Call Modal -->
@@ -240,6 +259,80 @@
         var socket = io.connect('http://' + document.domain + ':' + location.port);
         var currentSender = user;
         var currentRecipient = null;
+        var unreadTotal = 0;
+        var toastTimer = null;
+
+        function validImage(src) {
+            return src && src !== "None" && src !== "null" && src !== "undefined";
+        }
+
+        function firstInitial(name) {
+            return (name || "?").trim().charAt(0).toUpperCase() || "?";
+        }
+
+        function avatarMarkup(name, image, extraClass = "") {
+            const initial = firstInitial(name);
+            const imageTag = validImage(image)
+                ? "<img src='" + image + "' alt='Profile' onerror=\"this.style.display='none'\">"
+                : "";
+            return "<div class='profile-avatar " + extraClass + "'><span>" + initial + "</span>" + imageTag + "</div>";
+        }
+
+        function friendRow(name, email, image) {
+            let data = JSON.stringify([name, email, image || ""]);
+            let hash = CryptoJS.SHA256(email).toString();
+            let res = "<div class='profile selectfrnd' id='friend-" + hash + "' onclick='changechat(" + data + ")'>";
+            res += avatarMarkup(name, image);
+            res += "<div class='profile-copy'><span class='profile-head'>" + name + "</span>";
+            res += "<span class='email'>" + email + "</span></div>";
+            res += "<span class='unread-badge' id='badge-" + hash + "'>0</span></div>";
+            return res;
+        }
+
+        function ensureFriendRow(email, name = email, image = "") {
+            const hash = CryptoJS.SHA256(email).toString();
+            if (!$("#friend-" + hash).length) {
+                $("#friendlist").prepend(friendRow(name, email, image));
+            }
+            if (!$("#" + hash).length) {
+                $("body").append("<div id='" + hash + "' style='display:none'></div>");
+            }
+        }
+
+        function markUnread(sender) {
+            ensureFriendRow(sender);
+            const hash = CryptoJS.SHA256(sender).toString();
+            const row = $("#friend-" + hash);
+            const badge = $("#badge-" + hash);
+            row.addClass("profile--unread");
+            if (badge.length) {
+                const nextCount = Number(badge.text() || 0) + 1;
+                badge.text(nextCount).addClass("is-visible");
+            }
+        }
+
+        function clearUnread(sender) {
+            const hash = CryptoJS.SHA256(sender).toString();
+            $("#friend-" + hash).removeClass("profile--unread");
+            $("#badge-" + hash).text("0").removeClass("is-visible");
+        }
+
+        function showMessageToast(sender, text, isFile) {
+            const preview = isFile ? "Sent a file" : $("<div>").html(text).text();
+            $("#messageToast")
+                .html("<strong>New message</strong><span>" + sender + "</span><p>" + preview + "</p>")
+                .addClass("is-visible");
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(function () {
+                $("#messageToast").removeClass("is-visible");
+            }, 4200);
+        }
+
+        function notifyIncoming(sender, text, isFile) {
+            unreadTotal += 1;
+            document.title = "(" + unreadTotal + ") ChatLink Workspace";
+            showMessageToast(sender, text, isFile);
+        }
 
         socket.on('connect', function () {
             console.log('Connected to WebSocket');
@@ -251,6 +344,8 @@
             console.log(message)
             console.log(message[2])
             let senderIsUser = (message[2] == currentRecipient);
+            let senderName = message[3] || message[2];
+            let senderImage = message[4] || "";
 
             const originalDate = new Date()
             const dt = `${String(originalDate.getDate())}/${String(originalDate.getMonth() + 1)}/${String(originalDate.getFullYear())}, ${String(originalDate.getHours() % 12 || 12)}:${String(originalDate.getMinutes())} ${originalDate.getHours() >= 12 ? 'PM' : 'AM'}`;
@@ -265,6 +360,11 @@
                     div = "<br/><div class='send-msg recieve'><span class='msg-content'>" + message[0] + "</span><br/><span class='msg-time'>" + dt + "</span></div>"
                     $("#chatbody").append(div)
                 }
+                showMessageToast(message[2], message[0], message[1])
+            } else if (!currentRecipient || $("#chatbar").is(":hidden")) {
+                ensureFriendRow(message[2], senderName, senderImage)
+                showMessageToast(message[2], message[0], message[1])
+                changechat([senderName, message[2], senderImage])
             } else {
                 let div2 = ""
                 if (message[1]) {
@@ -273,6 +373,9 @@
                     div2 = "<br/><div class='send-msg recieve'><span class='msg-content'>" + message[0] + "</span><br/><span class='msg-time'>" + dt + "</span></div>"
                 }
                 $("#" + CryptoJS.SHA256(message[2]).toString()).append(div2)
+                ensureFriendRow(message[2], senderName, senderImage)
+                markUnread(message[2])
+                notifyIncoming(message[2], message[0], message[1])
             }
         });
 
@@ -290,7 +393,7 @@
                     $("#prev-img").attr("src", response.image)
                 }
             })
-            getfriends()
+            loadSidebarChats()
             socket.emit('login', { username: user });
         })
 
@@ -322,31 +425,35 @@
 
                             $("#friendlist").html("")
                             data = JSON.stringify(response.name + "☼" + response.email + "☼" + response.image)
-                            res = "<div class='profile selectfrnd' style='display:flex;align-items:center;gap:16px;padding:13px 20px 11px 13px;border-radius:13px;box-shadow:0 2px 16px #7daaff12;background:#fff;margin-bottom:17px;transition:box-shadow 0.2s;' onclick='changechat(" + data + ")'>";
-                            res += "<img src='" + (response.image || "../static/img/default_profile.png") + "' onerror=\"this.onerror=null;this.src='../static/img/default_profile.png'\" class='profile-image' alt='Profile' style='width:48px;height:48px;object-fit:cover;'>";
-                            res += "<div style='display:flex;flex-direction:column;justify-content:center;padding-left:15px;text-align:left;flex:1;min-width:0;'>";
-                            res += "<span class='profile-head' style='font-weight:bold;font-size:1.17rem;color:#1a244c;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;'>" + response.name + "</span>";
-                            res += "<span class='email' style='font-size:1rem;color:#465179;opacity:0.97;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;'>" + response.email + "</span>";
-                            res += "</div></div>";
-                            $("#friendlist").append(res)
-                            res = ""
+                            $("#friendlist").append(friendRow(response.name, response.email, response.image))
                         }
                     }
                 })
             }
 
             if (squery == "") {
-                getfriends()
+                loadSidebarChats()
             }
         })
 
         let cid = ""
         function changechat(data) {
-            data = data.split('☼')
-            $("#propic").attr("src", data[2])
+            if (!Array.isArray(data)) {
+                data = data.split('☼')
+            }
+            $("#propicInitial").text(firstInitial(data[0]))
+            if (validImage(data[2])) {
+                $("#propic").show().attr("src", data[2])
+            } else {
+                $("#propic").hide()
+            }
             $("#user").html(data[0])
             $("#chatbar").slideDown("slow")
             currentRecipient = data[1]
+            const unreadForCurrent = Number($("#badge-" + CryptoJS.SHA256(currentRecipient).toString()).text() || 0)
+            clearUnread(currentRecipient)
+            unreadTotal = Math.max(0, unreadTotal - unreadForCurrent)
+            document.title = unreadTotal > 0 ? "(" + unreadTotal + ") ChatLink Workspace" : "ChatLink Workspace";
 
             cid = CryptoJS.SHA256(data[1]).toString();
             $.ajax({
@@ -382,6 +489,30 @@
 
 
 
+        function loadSidebarChats() {
+            $("#friendlist").html("")
+            $.ajax({
+                url: "/recentchats",
+                method: "POST",
+                data: {
+                    uname: user
+                },
+                success: function (response) {
+                    if (response.success && response.data.length) {
+                        for (var val of response.data) {
+                            $("#friendlist").append(friendRow(val[0], val[1], val[2]));
+                            $("body").append("<div id='" + CryptoJS.SHA256(val[1]).toString() + "' style='display:none'></div>");
+                        }
+                        if (!currentRecipient) {
+                            changechat([response.data[0][0], response.data[0][1], response.data[0][2] || ""]);
+                        }
+                    } else {
+                        getfriends();
+                    }
+                }
+            })
+        }
+
         function getfriends() {
             $("#friendlist").html("")
             $.ajax({
@@ -391,18 +522,10 @@
                     uname: user
                 },
                 success: function (response) {
-                    ////console.log(response.data)
                     for (var val of response.data) {
-                        let data = JSON.stringify(val[0] + "☼" + val[1] + "☼" + val[2]);
-                        let res = "<div class='profile selectfrnd' onclick='changechat(" + data + ")'><div class='row'><div class='col-lg-2'>";
-                        res += "<img src='" + val[2] + "' alt='Profile' class='img-rounded profile-image'></div>";
-                        res += "<div class='col-lg-10'><span class='profile-head'>" + val[0] + "</span><br/>";
-                        res += "<span class='email'>" + val[1] + "</span></div></div></div>";
-                        $("#friendlist").append(res);
-                        res = ""
+                        $("#friendlist").append(friendRow(val[0], val[1], val[2]));
                         $("body").append("<div id='" + CryptoJS.SHA256(val[1]).toString() + "' style='display:none'></div>");
                     }
-
                 }
             })
         }
@@ -660,6 +783,8 @@
         let isMuted = false;
         let isVideoEnabled = true;
         let incomingCallerName = null; // track caller for correct signaling on callee side
+        let pendingCallType = null;
+        let pendingIceCandidates = [];
 
         // WebRTC Configuration
         const rtcConfiguration = {
@@ -691,6 +816,8 @@
             currentCallId = data.call_id;
             currentCallType = data.call_type || 'video';
             incomingCallerName = data.caller;
+            currentRecipient = data.caller;
+            ensureFriendRow(data.caller, data.caller, "");
             showIncomingCallModal(data);
         });
 
@@ -731,43 +858,47 @@
 
         // Security event handlers
         socket.on('video_call_security_failed', function(data) {
+            pendingCallType = null;
+            currentCallId = null;
             alert('Security check failed: ' + data.reason);
             hideVideoCallModal();
         });
 
         socket.on('video_call_security_passed', function(data) {
             console.log('Security check passed for video call');
-        });
-
-        // Video Call Functions
-        function startVideoCall() {
-            // Perform security check before starting call
-            socket.emit('video_call_security_check', {
-                caller: user,
-                recipient: currentRecipient
-            });
-            
-            currentCallId = generateCallId();
-            currentCallType = 'video';
+            if (!pendingCallType) {
+                return;
+            }
+            currentCallType = pendingCallType;
             socket.emit('video_call_request', {
                 caller: user,
                 recipient: currentRecipient,
                 call_id: currentCallId,
-                call_type: 'video'
+                call_type: currentCallType
             });
             showVideoCallModal();
+            pendingCallType = null;
+        });
+
+        // Video Call Functions
+        function startVideoCall() {
+            currentCallId = generateCallId();
+            currentCallType = 'video';
+            pendingCallType = 'video';
+            socket.emit('video_call_security_check', {
+                caller: user,
+                recipient: currentRecipient
+            });
         }
 
         function startAudioCall() {
             currentCallId = generateCallId();
             currentCallType = 'audio';
-            socket.emit('video_call_request', {
+            pendingCallType = 'audio';
+            socket.emit('video_call_security_check', {
                 caller: user,
-                recipient: currentRecipient,
-                call_id: currentCallId,
-                call_type: 'audio'
+                recipient: currentRecipient
             });
-            showVideoCallModal();
         }
 
         function showIncomingCallModal(data) {
@@ -874,6 +1005,13 @@
                     }
                 };
 
+                if (pendingIceCandidates.length) {
+                    for (const queuedCandidate of pendingIceCandidates) {
+                        await peerConnection.addIceCandidate(queuedCandidate);
+                    }
+                    pendingIceCandidates = [];
+                }
+
                 if (isCaller) {
                     // Create offer
                     const offer = await peerConnection.createOffer();
@@ -925,6 +1063,10 @@
 
         async function handleWebRTCIceCandidate(candidate, callId) {
             try {
+                if (!peerConnection || !peerConnection.remoteDescription) {
+                    pendingIceCandidates.push(candidate);
+                    return;
+                }
                 await peerConnection.addIceCandidate(candidate);
             } catch (error) {
                 console.error('Error handling ICE candidate:', error);
@@ -1024,6 +1166,7 @@
                 peerConnection.close();
                 peerConnection = null;
             }
+            pendingIceCandidates = [];
             
             // Clear all media elements
             $('#localVideo')[0].srcObject = null;
@@ -1048,3 +1191,4 @@
 </body>
 
 </html>
+

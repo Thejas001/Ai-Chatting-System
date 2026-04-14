@@ -1,0 +1,54 @@
+ * Serving Flask app 'app'
+ * Debug mode: off
+Client connected
+Client connected
+Client disconnected
+thejasvelgi@gmail.com
+Client connected
+thejasvelgi@gmail.com demo@chatlink.com
+User thejasvelgi@gmail.com logged in
+Active users (sid -> username): {'4ronzryJsFHLJO3fAAAF': 'thejasvelgi@gmail.com'}
+Client disconnected
+Client connected
+thejasvelgi@gmail.com
+User thejasvelgi@gmail.com logged in
+Active users (sid -> username): {'4ronzryJsFHLJO3fAAAF': 'thejasvelgi@gmail.com', 'eJ_LOKbrHMGJ9CYQAAAH': 'thejasvelgi@gmail.com'}
+thejasvelgi@gmail.com demo@chatlink.com
+Client disconnected
+User thejasvelgi@gmail.com disconnected
+Client disconnected
+User thejasvelgi@gmail.com disconnected
+<sqlite3.Row object at 0x0000019DA59D15A0>
+demo@chatlink.com
+Client connected
+demo@chatlink.com thejasvelgi@gmail.com
+User demo@chatlink.com logged in
+Active users (sid -> username): {'BzI4ceVoHBCDvHl3AAAJ': 'demo@chatlink.com'}
+<sqlite3.Row object at 0x0000019DA59D0700>
+thejasvelgi@gmail.com
+Client connected
+thejasvelgi@gmail.com demo@chatlink.com
+User thejasvelgi@gmail.com logged in
+Active users (sid -> username): {'BzI4ceVoHBCDvHl3AAAJ': 'demo@chatlink.com', 'W7y1sXHsl1-x3JMhAAAL': 'thejasvelgi@gmail.com'}
+video_call_request: caller=thejasvelgi@gmail.com recipient=demo@chatlink.com call_id=call_1776162988730_4bpnzhi6x call_type=audio
+Emitted video_call_incoming to sid=BzI4ceVoHBCDvHl3AAAJ for user=demo@chatlink.com
+webrtc_offer: call_id=call_1776162988730_4bpnzhi6x from=thejasvelgi@gmail.com to=demo@chatlink.com
+Forwarded webrtc_offer to sid=BzI4ceVoHBCDvHl3AAAJ user=demo@chatlink.com
+webrtc_ice_candidate: call_id=call_1776162988730_4bpnzhi6x from=None to=demo@chatlink.comwebrtc_ice_candidate: call_id=call_1776162988730_4bpnzhi6x from=None to=demo@chatlink.comwebrtc_ice_candidate: call_id=call_1776162988730_4bpnzhi6x from=None to=demo@chatlink.com
+
+
+webrtc_ice_candidate: call_id=call_1776162988730_4bpnzhi6x from=None to=demo@chatlink.com
+webrtc_ice_candidate: call_id=call_1776162988730_4bpnzhi6x from=None to=demo@chatlink.com
+webrtc_ice_candidate: call_id=call_1776162988730_4bpnzhi6x from=None to=demo@chatlink.com
+webrtc_ice_candidate: call_id=call_1776162988730_4bpnzhi6x from=None to=demo@chatlink.com
+webrtc_answer: call_id=call_1776162988730_4bpnzhi6x from=demo@chatlink.com to=thejasvelgi@gmail.com
+Forwarded webrtc_answer to sid=W7y1sXHsl1-x3JMhAAAL user=thejasvelgi@gmail.com
+webrtc_ice_candidate: call_id=call_1776162988730_4bpnzhi6x from=None to=thejasvelgi@gmail.com
+webrtc_ice_candidate: call_id=call_1776162988730_4bpnzhi6x from=None to=thejasvelgi@gmail.com
+webrtc_ice_candidate: call_id=call_1776162988730_4bpnzhi6x from=None to=thejasvelgi@gmail.com
+Client disconnected
+User demo@chatlink.com disconnected
+Client connected
+Client disconnected
+User thejasvelgi@gmail.com disconnected
+Client connected
